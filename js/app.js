@@ -104,7 +104,7 @@ function render() {
 function renderTopbar() {
   const v = S.view;
   $('#tbRoom').textContent = v ? `房號 ${v.roomCode}` : '';
-  $('#tbRound').textContent = v?.round && v.phase !== 'LOBBY' && v.phase !== 'GAME_OVER' ? `R${v.round}/${v.totalRounds}` : '';
+  $('#tbRound').textContent = v?.round && v.phase !== 'LOBBY' && v.phase !== 'GAME_OVER' ? `第${v.round}/${v.totalRounds}回` : '';
   $('#muteBtn').textContent = isMuted() ? '🔇' : '🔊';
 }
 
