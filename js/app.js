@@ -139,7 +139,7 @@ function onNewChat(m) {
   list.insertAdjacentHTML('beforeend', chatLine(m));
   while (list.children.length > 50) list.firstElementChild.remove();
   if (atBottom || m.pid === S.pid) list.scrollTop = list.scrollHeight;
-  const drawerMode = document.body.classList.contains('mode-game') && !matchMedia('(min-width: 769px)').matches;
+  const drawerMode = document.body.classList.contains('mode-game') && !dockMQ.matches;
   if (drawerMode && !S.chatOpen && !m.sys && m.pid !== S.pid) {
     S.unread++;
     $('#chatFab').classList.add('unread');
@@ -154,6 +154,14 @@ function marquee(text) {
   clearTimeout(marquee.t);
   marquee.t = setTimeout(() => el.classList.remove('show'), 2500);
 }
+
+// 跨過 769px（電腦停靠 ↔ 手機抽屜）時，關閉滑動動畫並收起抽屜，避免抽屜從停靠位置「滑出來」
+const dockMQ = matchMedia('(min-width: 769px)');
+dockMQ.addEventListener('change', () => {
+  document.body.classList.add('no-anim');
+  setChatOpen(false);
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('no-anim')));
+});
 
 function setChatOpen(open) {
   S.chatOpen = open;

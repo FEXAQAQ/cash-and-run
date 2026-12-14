@@ -66,6 +66,13 @@ export function ticketHTML(b, { big = false, compact = false, showText = true } 
 const waitHTML = (title, sub) => `<div class="wait card"><div class="wait-spin">⏳</div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>`;
 
 // ───────── 首頁 ─────────
+const HOW_TO = [
+  ['🎭', '抽身分', '借款人秘密抽到<b>誠實苦主</b>或<b>職業老賴</b>，其他人當錢莊老闆。'],
+  ['✏️', '畫當票', '抵押品、借錢用途各<b>二選一</b>，限時畫圖＋寫 40 字還款保證。'],
+  ['🎤', '拉票', '當票輪流放大展示，借款人用盡嘴砲說服老闆。'],
+  ['💰', '放款', '老闆分配 <b>$100K</b> 公款，還得貼出報警舉報令 🚓。'],
+  ['🏃', '開獎', '苦主拿回 1.5 倍；老賴捲走 50%，被舉報過半當場落網。'],
+];
 const home = {
   key: () => 'home',
   mount(root) {
@@ -73,7 +80,6 @@ const home = {
     const room = (params.get('room') || '').replace(/\D/g, '').slice(0, 4);
     root.innerHTML = `
       <section class="home">
-        <div class="home-hero">
         <div class="flyer card">
           <div class="flyer-tag">急用現金・免保人・當日撥款</div>
           <h1 class="logo">捲款<span>黔逃</span></h1>
@@ -81,36 +87,43 @@ const home = {
           <p class="flyer-copy">4～10 人派對唬爛遊戲<br>畫出靈魂抵押品，寫下一本正經的還款保證——<br>誰是誠實苦主？誰是職業老賴？</p>
           <div class="flyer-stamp">保證<br>跑路</div>
         </div>
+
+        <div class="counter card">
+          <div class="counter-head"><span>🏦 錢莊櫃檯</span><span class="open-sign"><i></i>營業中</span></div>
+          <div class="counter-body">
+            <label class="field-label">你的暱稱
+              <input id="nameInput" class="input" maxlength="12" placeholder="例如：信用破產阿明" autocomplete="nickname">
+            </label>
+            <div class="field-label" id="joinLabel">輸入房號加入朋友的錢莊</div>
+            <div class="join-row" role="group" aria-labelledby="joinLabel">
+              <input id="codeInput" class="input input-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" value="${room}" aria-label="4 碼房號">
+              <button class="btn btn-green btn-big" data-act="join">🚪 加入房間</button>
+            </div>
+            <div class="or"><span>或者自己開一間</span></div>
+            <button class="btn btn-yellow btn-big" data-act="create">🏦 開新房間（當房主）</button>
+            <p class="foot">純網頁 P2P 連線・免安裝・房主關閉分頁即解散</p>
+          </div>
         </div>
-        <div class="home-form">
-        <label class="field-label">你的暱稱
-          <input id="nameInput" class="input" maxlength="12" placeholder="例如：信用破產阿明" autocomplete="nickname">
-        </label>
-        <div class="home-join card">
-          <label class="field-label">4 碼房號
-            <input id="codeInput" class="input input-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" value="${room}">
-          </label>
-          <button class="btn btn-green btn-big" data-act="join">🚪 加入房間</button>
-        </div>
-        <div class="or">— 或者自己開一間錢莊 —</div>
-        <button class="btn btn-yellow btn-big" data-act="create">🏦 開新房間（當房主）</button>
-        <p class="foot">純網頁 P2P 連線・房主關閉分頁即解散・零資料庫</p>
-        </div>
-      </section>`;
-    root.querySelector('.home-hero').insertAdjacentHTML('beforeend', `
+
         <details class="rules card">
           <summary>📜 遊戲規則速覽</summary>
-          <ol>
-            <li>每回合幾位玩家上台當<b>借款人</b>，秘密抽到【誠實苦主】或【職業老賴】，拿到荒謬的抵押品與借錢用途。</li>
-            <li>借款人限時（預設 60 秒）畫抵押品、寫 40 字還款保證；其他人當<b>錢莊老闆</b>，投票選本回突發事件。</li>
-            <li>每張當票輪流拉票（預設 15 秒），大家用語音或聊天室嘴砲。</li>
-            <li>老闆們把 $100K 公款分給借款人，並<b>必須</b>貼出報警舉報令 🚓（同一人不能又借又舉報）。</li>
-            <li>開獎！誠實苦主連本帶利 1.5 倍；老賴捲走 50%，但被舉報過半就當場落網。</li>
+          <ol>${HOW_TO.map(([, t, d]) => `<li><b>${t}</b>：${d}</li>`).join('')}
             <li>最後一回合「年關軋票夜」收益 ×2，金庫最多的人就是大金主！</li>
             <li>房主可在大廳調整畫圖、拉票、放款秒數與回合數。</li>
           </ol>
-        </details>`);
-    if (matchMedia('(min-width: 900px)').matches) root.querySelector('.rules').open = true;
+        </details>
+
+        <section class="howto" aria-labelledby="howtoTitle">
+          <h2 class="howto-title" id="howtoTitle">怎麼玩？<small>每回合 5 個步驟，約 3 分鐘</small></h2>
+          <ol class="steps">${HOW_TO.map(([ic, t, d], i) => `
+            <li class="step card"><span class="step-no">${i + 1}</span><span class="step-ic" aria-hidden="true">${ic}</span>
+              <b class="step-t">${t}</b><p>${d}</p></li>`).join('')}
+          </ol>
+          <ul class="facts">
+            <li>👥 4～10 人</li><li>⏱ 一局約 15 分鐘</li><li>🧧 最後一回合收益 ×2</li><li>⚙️ 房主可調秒數與回合數</li>
+          </ul>
+        </section>
+      </section>`;
     const ni = $('#nameInput', root);
     ni.value = localStorage.getItem('cr_name') || '';
     if (room) (ni.value ? $('#codeInput', root) : ni).focus();

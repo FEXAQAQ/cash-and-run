@@ -159,7 +159,7 @@ body.mode-game.chat-open #chatShade { display: block; position: fixed; inset: 0;
   }
   body.mode-game .chat-close, body.mode-game #chatFab, #chatShade { display: none !important; }
   .tb-logo { font-size: 22px; letter-spacing: 4px; }
-  #topbar { font-size: 15px; padding-top: 10px; padding-bottom: 10px; }
+  #topbar { font-size: 15px; padding: 10px max(20px, calc((100vw - var(--wrap)) / 2 + 24px)); }
 }
 @media (min-width: 1100px) {
   #app { grid-template-columns: minmax(0, 1fr) 340px; column-gap: 32px; }
@@ -252,13 +252,29 @@ body.shake #screen { animation: shake .3s; }
   width: 70px; height: 70px; display: flex; align-items: center; justify-content: center;
   font-size: 15px; line-height: 1.1; opacity: .8;
 }
-.home-join .btn-big { margin-bottom: 0; }
+/* 錢莊櫃檯（加入／開房） */
+.counter { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.counter-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--ink); color: var(--yellow); padding: 8px 14px;
+  font-family: var(--heavy); font-weight: 900; font-size: 17px; letter-spacing: 1px;
+}
+.open-sign {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; letter-spacing: 2px;
+  background: var(--red); color: #fff; border: 2px solid #fff; border-radius: 4px; padding: 0 8px; transform: rotate(-3deg);
+}
+.open-sign i { width: 8px; height: 8px; border-radius: 50%; background: #7CFFB2; box-shadow: 0 0 6px #7CFFB2; animation: blink 1.2s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.counter-body { padding: 14px; display: flex; flex-direction: column; }
+.counter .btn-big { margin-bottom: 0; }
+.join-row { display: grid; gap: 10px; margin-top: -6px; }
+.or { display: flex; align-items: center; gap: 10px; color: #71717a; font-weight: 700; font-size: 13px; margin: 14px 0; }
+.or::before, .or::after { content: ''; flex: 1; border-top: 2px dashed #a1a1aa; }
+.foot { text-align: center; font-size: 12px; color: #71717a; margin: 12px 0 0; }
 .input-code { font-family: var(--display); font-size: 30px; letter-spacing: 12px; text-align: center; background: var(--yellow); }
-.or { text-align: center; font-weight: 700; color: #52525b; margin: 4px 0 12px; font-size: 14px; }
 .rules summary { font-weight: 900; cursor: pointer; }
 .rules ol { padding-left: 20px; margin: 8px 0 0; font-size: 14px; }
 .rules li { margin-bottom: 6px; }
-.foot { text-align: center; font-size: 12px; color: #71717a; }
 
 /* ───────── 大廳 ───────── */
 .room-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -564,11 +580,9 @@ body.shake #screen { animation: shake .3s; }
 .aw-desc { font-size: 13px; color: #52525b; }
 
 /* ───────── 手機版：首頁順序（傳單 → 表單 → 規則） ───────── */
-.home { display: flex; flex-direction: column; }
-.home-hero { display: contents; }
-.home-hero .flyer { order: 0; }
-.home-form { order: 1; }
-.home-hero .rules { order: 2; }
+.home { display: flex; flex-direction: column; gap: 14px; max-width: 600px; margin: 0 auto; }
+@media (min-width: 480px) { .join-row { grid-template-columns: 150px minmax(0, 1fr); } .join-row .input-code { font-size: 26px; letter-spacing: 8px; padding: 6px 8px; } }
+.howto { display: none; }
 .edit-grid { display: flex; flex-direction: column-reverse; }
 .secret.mini .secret-body { display: none; }
 .secret.mini.open .secret-body { display: block; }
@@ -592,10 +606,35 @@ body.shake #screen { animation: shake .3s; }
 }
 @media (min-width: 900px) {
   /* 首頁：左傳單＋規則、右表單 */
-  .home { display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px; max-width: 1000px; margin: 12px auto 0; align-items: start; }
-  .home-hero { display: block; }
-  .home-form { position: sticky; top: 0; padding-top: 4px; }
-  .flyer { padding: 30px 20px 26px; }
+  body.mode-home { --wrap: 1040px; }
+  .home {
+    display: grid; grid-template-columns: 1.1fr 1fr; grid-template-areas: "flyer counter" "howto howto";
+    gap: 28px; max-width: 1000px; margin: 14px auto 0; align-items: stretch;
+  }
+  .flyer { grid-area: flyer; padding: 30px 20px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .counter { grid-area: counter; }
+  .counter-head { font-size: 19px; padding: 12px 20px; }
+  .counter-body { flex: 1; justify-content: center; padding: 22px 24px; }
+  .rules { display: none; }
+  .howto { display: block; grid-area: howto; }
+  .howto-title { font-family: var(--heavy); font-weight: 900; font-size: 26px; margin: 4px 0 14px; display: flex; align-items: baseline; gap: 12px; }
+  .howto-title small { font-family: var(--body); font-size: 14px; font-weight: 700; color: #71717a; }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: none; }
+  .step { position: relative; padding: 14px 12px 12px; margin: 0; }
+  .step:not(:last-child)::after {
+    content: '▶'; position: absolute; right: -13px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; color: var(--ink); z-index: 1;
+  }
+  .step-no {
+    position: absolute; top: -12px; left: 10px; font-family: var(--display); font-size: 15px;
+    background: var(--red); color: #fff; border: 2px solid var(--ink); border-radius: 50%;
+    width: 28px; height: 28px; display: grid; place-items: center;
+  }
+  .step-ic { display: block; font-size: 28px; line-height: 1; margin: 4px 0 6px; }
+  .step-t { display: block; font-family: var(--heavy); font-weight: 900; font-size: 18px; margin-bottom: 4px; }
+  .step p { margin: 0; font-size: 13px; line-height: 1.55; color: #3f3f46; }
+  .facts { list-style: none; padding: 0; margin: 18px 0 8px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .facts li { background: #fff; border: 2px solid var(--ink); border-radius: 20px; padding: 3px 14px; font-weight: 700; font-size: 14px; box-shadow: 2px 2px 0 var(--ink); }
   .logo { font-size: 92px; }
   .logo-en { font-size: 22px; }
   .flyer-copy { font-size: 16px; }
