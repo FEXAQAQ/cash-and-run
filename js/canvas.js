@@ -1,15 +1,29 @@
-// GDD §6.3 手繪畫板：300×300、3 色筆、2 種粗細、上一步／清空、touch-action:none
-const COLORS = [['#18181B', '墨黑'], ['#D62828', '硃砂紅'], ['#1E8E5A', '美鈔綠']];
-const SIZES = [[4, '細'], [11, '粗']];
+// 手繪畫板：300×300、11 色＋自選色、3 種粗細、上一步／清空、touch-action:none
+// （GDD §6.3 原為 3 色；依玩家回饋擴充調色盤）
+const COLORS = [
+  ['#18181B', '墨黑'], ['#D62828', '硃砂紅'], ['#1E8E5A', '美鈔綠'], ['#F4C430', '金條黃'],
+  ['#2563EB', '警察藍'], ['#F97316', '橘貓橘'], ['#8B5CF6', '葡萄紫'], ['#EC4899', '桃紅'],
+  ['#8B5A2B', '咖啡棕'], ['#9CA3AF', '水泥灰'], ['#FFFDF7', '白（可當橡皮擦）'],
+];
+const SIZES = [[4, '細'], [9, '中'], [16, '粗']];
 const SIZE = 300;
+const HEX_RE = /^#[0-9a-f]{6}$/i;
+let lastCustom = '#00B3B3'; // 同一分頁內記住上次自選的顏色
+let customUsed = false;
 
 export function createPad(host) {
   host.innerHTML = `
     <div class="pad">
       <canvas class="pad-canvas" width="${SIZE}" height="${SIZE}" aria-label="手繪抵押品"></canvas>
+      <div class="pad-tools pad-tools-colors">
+        <div class="pad-palette" role="radiogroup" aria-label="畫筆顏色">
+          ${COLORS.map(([c, n], i) => `<button type="button" class="pad-color${i ? '' : ' on'}" data-c="${c}" style="--c:${c}" title="${n}" aria-label="${n}"></button>`).join('')}
+          <label class="pad-color pad-custom${customUsed ? ' picked' : ''}" title="自選顏色" style="--c:${lastCustom}">
+            <input type="color" value="${lastCustom}" aria-label="自選顏色"><span aria-hidden="true">🎨</span>
+          </label>
+        </div>
+      </div>
       <div class="pad-tools">
-        ${COLORS.map(([c, n], i) => `<button type="button" class="pad-color${i ? '' : ' on'}" data-c="${c}" style="--c:${c}" aria-label="${n}"></button>`).join('')}
-        <span class="pad-sep"></span>
         ${SIZES.map(([w, n], i) => `<button type="button" class="pad-size${i ? '' : ' on'}" data-w="${w}">${n}</button>`).join('')}
         <span class="pad-sep"></span>
         <button type="button" class="pad-btn" data-op="undo" aria-label="上一步">↶</button>
@@ -65,12 +79,29 @@ export function createPad(host) {
   cv.addEventListener('pointercancel', end);
   cv.addEventListener('lostpointercapture', end);
 
-  host.querySelector('.pad-tools').addEventListener('click', (e) => {
+  const pickColor = (c, el) => {
+    color = c;
+    host.querySelectorAll('.pad-color').forEach((x) => x.classList.toggle('on', x === el));
+  };
+  const custom = host.querySelector('.pad-custom');
+  const customInput = custom.querySelector('input');
+  const useCustom = () => {
+    if (!HEX_RE.test(customInput.value)) return;
+    lastCustom = customInput.value;
+    customUsed = true;
+    custom.style.setProperty('--c', lastCustom);
+    custom.classList.add('picked');
+    pickColor(lastCustom, custom);
+  };
+  customInput.addEventListener('input', useCustom);
+  customInput.addEventListener('change', useCustom);
+  customInput.addEventListener('click', () => { if (custom.classList.contains('picked')) pickColor(lastCustom, custom); });
+
+  host.querySelector('.pad').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.c) {
-      color = b.dataset.c;
-      host.querySelectorAll('.pad-color').forEach((x) => x.classList.toggle('on', x === b));
+      pickColor(b.dataset.c, b);
     } else if (b.dataset.w) {
       width = +b.dataset.w;
       host.querySelectorAll('.pad-size').forEach((x) => x.classList.toggle('on', x === b));
