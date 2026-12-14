@@ -605,12 +605,25 @@ body.shake #screen { animation: shake .3s; }
 .pod-1 .pod-block { height: 120px; background: var(--yellow); font-size: 18px; font-family: var(--heavy); font-weight: 900; }
 .pod-2 .pod-block { height: 86px; background: #e4e4e7; }
 .pod-3 .pod-block { height: 64px; background: #f0d7b8; }
-.awards { display: grid; gap: 8px; margin-bottom: 16px; }
-.award { display: flex; gap: 10px; align-items: center; margin: 0; padding: 10px; }
-.aw-icon { font-size: 30px; }
-.aw-title { font-family: var(--heavy); font-weight: 900; color: var(--red); }
-.aw-who { font-weight: 900; font-size: 17px; }
-.aw-desc { font-size: 13px; color: #52525b; }
+/* 稱號標籤：掛在排行榜名字後面 */
+.phase-over .rn { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; white-space: normal; }
+.phase-over .rn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.aw-chip {
+  font-size: 12px; font-weight: 900; line-height: 1.4; white-space: nowrap; cursor: help;
+  color: var(--red); background: #fff; border: 1.5px solid var(--red); border-radius: 20px; padding: 0 7px;
+}
+.phase-over .podium { margin: 4px 0 12px; }
+.phase-over .over-left { margin-bottom: 10px; }
+.phase-over .phase-title { margin: 0 0 6px; font-size: 22px; }
+.phase-over .pod-names { font-size: 12px; line-height: 1.25; }
+.phase-over .pod-vault { font-size: 12px; margin-bottom: 2px; }
+.phase-over .pod-1 .pod-block { height: 72px; font-size: 15px; }
+.phase-over .pod-2 .pod-block { height: 52px; }
+.phase-over .pod-3 .pod-block { height: 40px; }
+.phase-over .over-left .btn-big { padding: 8px; font-size: 16px; min-height: 0; }
+.phase-over .rank-list li { padding: 3px 8px; margin-bottom: 4px; gap: 6px; }
+.phase-over .rk { font-size: 15px; }
+.phase-over .rv { font-size: 14px; }
 
 /* ───────── 手機版：首頁順序（傳單 → 表單 → 規則） ───────── */
 .home { display: flex; flex-direction: column; gap: 14px; max-width: 600px; margin: 0 auto; }
@@ -778,7 +791,18 @@ body.shake #screen { animation: shake .3s; }
   .pod-1 .pod-block { height: 150px; }
   .pod-2 .pod-block { height: 108px; }
   .pod-3 .pod-block { height: 80px; }
-  .awards { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .phase-over .over-grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .phase-over .podium { max-width: none; margin: 8px 0 14px; gap: 8px; }
+  .phase-over .pod-1 .pod-block { height: 130px; }
+  .phase-over .pod-2 .pod-block { height: 94px; }
+  .phase-over .pod-3 .pod-block { height: 70px; }
+  .phase-over .rank-list { max-width: none; margin: 0; }
+  .phase-over .rank-list li { padding: 5px 12px; font-size: 16px; margin-bottom: 5px; }
+  .phase-over .phase-title { font-size: 30px; margin: 0 0 10px; }
+  .phase-over .pod-names { font-size: 14px; }
+  .phase-over .over-left .btn-big { padding: 12px; font-size: 18px; }
+  .phase-over .rk { font-size: 18px; }
+  .phase-over .rv { font-size: 16px; }
   .sub-title { text-align: center; }
   .wait { max-width: 640px; margin-left: auto; margin-right: auto; }
   .host-bar { max-width: 980px; }

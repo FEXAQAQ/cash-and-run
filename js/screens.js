@@ -604,29 +604,34 @@ const gameOver = {
     const g = v.gameOver;
     const top = g.ranking.filter((x) => x.rank <= 3);
     const pod = [2, 1, 3].map((rk) => top.filter((x) => x.rank === rk));
+    // 搞笑稱號直接掛在名字後面（滑過／長按看說明）
+    const titles = {};
+    for (const a of g.awards) for (const n of a.winners) (titles[n] ||= []).push(a);
+    const chips = (name) => (titles[name] || [])
+      .map((a) => `<span class="aw-chip" title="${esc(a.desc)}">${a.icon} ${esc(a.title)}</span>`).join('');
     root.innerHTML = `
-      <section class="phase">
+      <section class="phase phase-over">
         <h2 class="phase-title center">🏁 總結算</h2>
-        <div class="podium">
-          ${pod.map((group, i) => {
-            const rk = [2, 1, 3][i];
-            return `<div class="pod pod-${rk}">
-              <div class="pod-names">${group.map((x) => `<div>${esc(x.name)}</div>`).join('') || '—'}</div>
-              <div class="pod-vault">${group[0] ? money(group[0].vault) : ''}</div>
-              <div class="pod-block">${rk === 1 ? '👑<br>大金主' : rk}</div>
-            </div>`;
-          }).join('')}
+        <div class="over-grid">
+          <div class="over-left">
+            <div class="podium">
+              ${pod.map((group, i) => {
+                const rk = [2, 1, 3][i];
+                return `<div class="pod pod-${rk}">
+                  <div class="pod-names">${group.map((x) => `<div>${esc(x.name)}</div>`).join('') || '—'}</div>
+                  <div class="pod-vault">${group[0] ? money(group[0].vault) : ''}</div>
+                  <div class="pod-block">${rk === 1 ? '👑<br>大金主' : rk}</div>
+                </div>`;
+              }).join('')}
+            </div>
+            ${v.isHost
+              ? '<button class="btn btn-yellow btn-big" data-act="again">🔁 保留房間・再來一局</button>'
+              : '<p class="hint">等待房主決定是否再來一局…</p>'}
+          </div>
+          <ol class="rank-list">
+            ${g.ranking.map((x) => `<li class="${x.id === S.pid ? 'me' : ''}"><span class="rk">${x.rank}</span><span class="rn"><b>${esc(x.name)}</b>${chips(x.name)}</span><span class="rd muted">🚓${x.hits}</span><span class="rv ${x.vault < 0 ? 'red' : ''}">${money(x.vault)}</span></li>`).join('')}
+          </ol>
         </div>
-        <ol class="rank-list">
-          ${g.ranking.map((x) => `<li class="${x.id === S.pid ? 'me' : ''}"><span class="rk">${x.rank}</span><span class="rn">${esc(x.name)}</span><span class="rd muted">🚓${x.hits}</span><span class="rv ${x.vault < 0 ? 'red' : ''}">${money(x.vault)}</span></li>`).join('')}
-        </ol>
-        <h3 class="sub-title">🏆 搞笑稱號</h3>
-        <div class="awards">
-          ${g.awards.map((a) => `<div class="award card"><div class="aw-icon">${a.icon}</div><div><div class="aw-title">【${esc(a.title)}】</div><div class="aw-who">${a.winners.map(esc).join('、')}</div><div class="aw-desc">${esc(a.desc)}</div></div></div>`).join('')}
-        </div>
-        ${v.isHost
-          ? '<button class="btn btn-yellow btn-big" data-act="again">🔁 保留房間・再來一局</button>'
-          : '<p class="hint">等待房主決定是否再來一局…</p>'}
       </section>`;
     return {};
   },
