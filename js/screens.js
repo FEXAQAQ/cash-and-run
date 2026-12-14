@@ -1,0 +1,582 @@
+// 各階段畫面：mount 時建立 DOM，update 時只更新動態區塊
+import { S, send, esc, $, $$, nameOf, toast, ticketNo } from './state.js';
+import { money, REACTIONS, TEXT_MAX, MIN_PLAYERS, MAX_PLAYERS, getSchedule } from './config.js';
+import { validateBet, sumStakes } from './scoring.js';
+import { createPad } from './canvas.js';
+import { sfx } from './audio.js';
+
+// ───────── 共用元件 ─────────
+const hostBar = (label) =>
+  S.view?.isHost ? `<div class="host-bar"><span>房主控制</span><button class="btn btn-sm btn-ink" data-act="skip">${label}</button></div>` : '';
+
+const roundBanner = (v) => `
+  <div class="round-banner">
+    <span class="rb-round">ROUND ${v.round}<small>/${v.totalRounds}</small></span>
+    ${v.final ? '<span class="badge badge-red">🧧 年關軋票夜・收益 ×2</span>' : ''}
+  </div>`;
+
+const reactBar = () => `
+  <div class="react-bar">${REACTIONS.map((r) => `<button class="react-btn" data-act="react" data-emoji="${esc(r)}">${esc(r)}</button>`).join('')}</div>`;
+
+const eventBanner = (v, small = false) =>
+  v.event ? `<div class="event-banner ${small ? 'small' : ''}"><b>📰 ${esc(v.event.title)}</b>${small ? '' : `<p>${esc(v.event.desc)}</p>`}</div>` : '';
+
+function roleHTML(r) {
+  if (r.kind === 'borrower') {
+    const card = `<dl class="role-ticket"><dt>抵押品</dt><dd>${esc(r.collateral)}</dd><dt>借錢用途</dt><dd>${esc(r.purpose)}</dd></dl>`;
+    return r.role === 'cheat'
+      ? `<div class="role role-cheat"><div class="role-title">職業老賴 🏃</div><p>騙越多越爽！吸金 <b>50%</b> 捲款入袋，但被舉報達門檻就當場落網充公。</p>${card}</div>`
+      : `<div class="role role-honest"><div class="role-title">誠實苦主 🙏</div><p>拚命拉票吸金，可分紅 <b>30%</b>。演太浮誇會被當成老賴舉報喔！</p>${card}</div>`;
+  }
+  if (r.kind === 'boss')
+    return `<div class="role role-boss"><div class="role-title">錢莊老闆 💼</div><p>本回合公款 <b>${money(r.capital)}</b>（未借出繳回總部），報警舉報令 <b>${r.tokens} 張</b>（必須貼出）。</p><p>借給誠實苦主拿回 1.5 倍，借給老賴血本無歸。</p></div>`;
+  return `<div class="role"><div class="role-title">觀戰中 👀</div><p>你這回合沒有分配到角色，下回合見！</p></div>`;
+}
+
+const secretHTML = (role, mini = false) => `
+  <div class="secret ${mini ? 'mini' : ''}" data-hold>
+    <div class="secret-cover"><span class="secret-stamp">機密檔案</span><span>👆 長按查看身分</span></div>
+    <div class="secret-body">${roleHTML(role)}</div>
+  </div>`;
+
+export function ticketHTML(b, { big = false, compact = false, showText = true } = {}) {
+  const img = S.drawings[b.id];
+  const drawing = S.view.settings.drawing
+    ? `<div class="ticket-img">${img ? `<img src="${esc(img)}" alt="${esc(b.name)}的抵押品塗鴉">` : '<span class="no-img">（沒畫圖<br>憑想像力）</span>'}</div>`
+    : '';
+  return `
+    <article class="ticket ${big ? 'ticket-big' : ''} ${compact ? 'ticket-compact' : ''}">
+      <header class="ticket-head"><span class="ticket-no">當票 No.${ticketNo(b.id)}</span><span class="ticket-name">${esc(b.name)}</span></header>
+      <div class="ticket-main">
+        ${drawing}
+        <div class="ticket-info">
+          <dl class="ticket-fields"><dt>抵押品</dt><dd>${esc(b.collateral)}</dd><dt>借錢用途</dt><dd>${esc(b.purpose)}</dd></dl>
+          ${showText ? `<blockquote class="ticket-quote">「${esc(b.text || '')}」${b.afk ? '<small>（系統代填）</small>' : ''}</blockquote>` : ''}
+        </div>
+      </div>
+    </article>`;
+}
+
+const waitHTML = (title, sub) => `<div class="wait card"><div class="wait-spin">⏳</div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>`;
+
+// ───────── 首頁 ─────────
+const home = {
+  key: () => 'home',
+  mount(root) {
+    const params = new URLSearchParams(location.search);
+    const room = (params.get('room') || '').replace(/\D/g, '').slice(0, 4);
+    root.innerHTML = `
+      <section class="home">
+        <div class="flyer card">
+          <div class="flyer-tag">急用現金・免保人・當日撥款</div>
+          <h1 class="logo">捲款<span>黔逃</span></h1>
+          <div class="logo-en">CASH &amp; RUN</div>
+          <p class="flyer-copy">4～10 人派對唬爛遊戲<br>畫出靈魂抵押品，寫下一本正經的還款保證——<br>誰是誠實苦主？誰是職業老賴？</p>
+          <div class="flyer-stamp">保證<br>跑路</div>
+        </div>
+        <label class="field-label">你的暱稱
+          <input id="nameInput" class="input" maxlength="12" placeholder="例如：信用破產阿明" autocomplete="nickname">
+        </label>
+        <div class="home-join card">
+          <label class="field-label">4 碼房號
+            <input id="codeInput" class="input input-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" value="${room}">
+          </label>
+          <button class="btn btn-green btn-big" data-act="join">🚪 加入房間</button>
+        </div>
+        <div class="or">— 或者自己開一間錢莊 —</div>
+        <button class="btn btn-yellow btn-big" data-act="create">🏦 開新房間（當房主）</button>
+        <details class="rules card">
+          <summary>📜 遊戲規則速覽</summary>
+          <ol>
+            <li>每回合幾位玩家上台當<b>借款人</b>，秘密抽到【誠實苦主】或【職業老賴】，拿到荒謬的抵押品與借錢用途。</li>
+            <li>借款人 60 秒內畫抵押品、寫 40 字還款保證；其他人當<b>錢莊老闆</b>，投票選本回突發事件。</li>
+            <li>每張當票輪流拉票 15 秒，大家用語音或聊天室嘴砲。</li>
+            <li>老闆們把 $100K 公款分給借款人，並<b>必須</b>貼出報警舉報令 🚓（同一人不能又借又舉報）。</li>
+            <li>開獎！誠實苦主連本帶利 1.5 倍；老賴捲走 50%，但被舉報過半就當場落網。</li>
+            <li>最後一回合「年關軋票夜」收益 ×2，金庫最多的人就是大金主！</li>
+          </ol>
+        </details>
+        <p class="foot">純網頁 P2P 連線・房主關閉分頁即解散・零資料庫</p>
+      </section>`;
+    const ni = $('#nameInput', root);
+    ni.value = localStorage.getItem('cr_name') || '';
+    if (room) (ni.value ? $('#codeInput', root) : ni).focus();
+    return {};
+  },
+};
+
+// ───────── 大廳 ─────────
+const lobby = {
+  key: () => 'lobby',
+  mount(root, v) {
+    root.innerHTML = `
+      <section class="lobby">
+        <div class="room-box card">
+          <div class="room-left">
+            <div class="room-label">房號 ROOM</div>
+            <div class="room-code">${esc(v.roomCode)}</div>
+            <button class="btn btn-sm" data-act="copyLink">🔗 複製邀請連結</button>
+          </div>
+          <div class="qr" id="qr" title="掃描加入"></div>
+        </div>
+        <div class="lobby-players" id="lp"></div>
+        <div class="settings card" id="ls"></div>
+        <div class="lobby-actions" id="la"></div>
+      </section>`;
+    makeQR($('#qr', root), inviteLink(v.roomCode));
+    const up = (v) => {
+      const mine = v.players.find((p) => p.id === S.pid);
+      const slots = [];
+      for (let i = 0; i < MAX_PLAYERS; i++) {
+        const p = v.players[i];
+        slots.push(p
+          ? `<div class="pcard ${p.id === S.pid ? 'me' : ''}">
+               <span class="light ${p.ready ? 'on' : ''}" title="${p.ready ? '已準備' : '未準備'}"></span>
+               <span class="pname">${esc(p.name)}</span>
+               ${p.isHost ? '<span class="tag tag-yellow">房主</span>' : p.bot ? '<span class="tag">BOT</span>' : ''}
+               ${v.isHost && !p.isHost ? `<button class="kick" data-act="kick" data-pid="${esc(p.id)}" aria-label="踢除 ${esc(p.name)}">✕</button>` : ''}
+             </div>`
+          : `<div class="pcard empty">等待加入…</div>`);
+      }
+      $('#lp', root).innerHTML = slots.join('');
+      const n = v.players.length;
+      const sch = getSchedule(Math.max(MIN_PLAYERS, n), v.settings.dual && n === 10);
+      const toggle = (key, label, on, note = '') => v.isHost
+        ? `<button class="toggle ${on ? 'on' : ''}" data-act="setting" data-key="${key}" data-val="${on ? 0 : 1}"><span class="tg-label">${label}${note}</span><span class="tg-pill">${on ? '開' : '關'}</span></button>`
+        : `<div class="toggle ro ${on ? 'on' : ''}"><span class="tg-label">${label}${note}</span><span class="tg-pill">${on ? '開' : '關'}</span></div>`;
+      $('#ls', root).innerHTML = `
+        ${toggle('drawing', '🎨 靈魂塗鴉', v.settings.drawing)}
+        ${toggle('dual', '👥 10 人雙老賴模式', v.settings.dual, n === 10 ? '' : '<small>（滿 10 人才生效）</small>')}
+        <div class="sched">${n >= MIN_PLAYERS ? `${n} 人局：共 <b>${sch.rounds}</b> 回合，每回合 ${[...new Set(sch.borrowers)].join(' / ')} 位借款人` : `至少 ${MIN_PLAYERS} 人才能開局（目前 ${n} 人）`}</div>`;
+      const readyN = v.players.filter((p) => p.ready).length;
+      $('#la', root).innerHTML = v.isHost
+        ? `<button class="btn btn-red btn-big" data-act="start" ${v.canStart ? '' : 'disabled'}>🎲 開始遊戲</button>
+           <p class="hint">${v.canStart ? '全員就緒，開工！' : `需 ≥${MIN_PLAYERS} 人且全員準備（${readyN}/${n} 已準備）`}</p>`
+        : `<button class="btn btn-big ${mine?.ready ? 'btn-green' : 'btn-yellow'}" data-act="ready" data-val="${mine?.ready ? 0 : 1}">${mine?.ready ? '✅ 已準備（點擊取消）' : '✋ 準備就緒'}</button>
+           <p class="hint">等待房主開始…（${readyN}/${n} 已準備）</p>`;
+    };
+    up(v);
+    return { update: up };
+  },
+};
+
+export function inviteLink(code) {
+  return `${location.origin}${location.pathname}?room=${code}`;
+}
+
+function makeQR(el, text) {
+  if (!window.qrcode) { el.remove(); return; }
+  try {
+    const qr = window.qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+    el.innerHTML = qr.createSvgTag({ cellSize: 3, margin: 1, scalable: true });
+  } catch { el.remove(); }
+}
+
+// ───────── 階段 1：派發身分 ─────────
+const roundInit = {
+  key: (v) => `init:${v.round}`,
+  mount(root, v) {
+    sfx.shuffle();
+    root.innerHTML = `
+      <section class="phase">
+        ${roundBanner(v)}
+        <h2 class="phase-title">派發秘密身分</h2>
+        ${secretHTML(v.myRole)}
+        <div class="card stage">
+          <div class="stage-label">本回合登台借款人</div>
+          <div class="chips">${v.borrowers.map((b) => `<span class="chip ${b.id === S.pid ? 'chip-me' : ''}">${esc(b.name)}</span>`).join('')}</div>
+          <div class="stage-sub">錢莊老闆：${v.bossIds.length} 位｜每位老闆舉報令 ${v.tokens} 張</div>
+        </div>
+        <p class="hint">按住卡片偷看身分，看完放開。旁邊的人別偷瞄！</p>
+        ${hostBar('開始填寫 ⏭')}
+      </section>`;
+    return {};
+  },
+};
+
+// ───────── 階段 2：填寫當票／事件投票 ─────────
+const writingBorrower = {
+  key: (v) => `write:${v.round}:${v.myRole.submitted ? 1 : 0}`,
+  mount(root, v) {
+    const me = v.borrowers.find((b) => b.id === S.pid);
+    if (v.myRole.submitted) {
+      root.innerHTML = `<section class="phase">${roundBanner(v)}
+        ${waitHTML('✅ 已蓋手印！', `等待其他借款人交卷…（<span id="wc">${v.submittedCount}</span>/${v.borrowers.length}）`)}
+        ${secretHTML(v.myRole, true)}
+        ${hostBar('提前結束填寫 ⏭')}</section>`;
+      return { update: (v) => { const el = $('#wc', root); if (el) el.textContent = v.submittedCount; } };
+    }
+    root.innerHTML = `
+      <section class="phase">
+        ${roundBanner(v)}
+        <h2 class="phase-title">填寫當票 <span class="js-timer timer-chip"></span></h2>
+        ${secretHTML(v.myRole, true)}
+        <article class="ticket ticket-edit">
+          <header class="ticket-head"><span class="ticket-no">當票 No.${ticketNo(S.pid)}</span><span class="ticket-name">${esc(me?.name)}</span></header>
+          <dl class="ticket-fields"><dt>抵押品</dt><dd>${esc(v.myRole.collateral)}</dd><dt>借錢用途</dt><dd>${esc(v.myRole.purpose)}</dd></dl>
+          ${v.settings.drawing ? '<div class="pad-label">✏️ 畫出你的抵押品</div><div id="pad"></div>' : ''}
+          <label class="pad-label" for="guarantee">🖋 還款保證（限 ${TEXT_MAX} 字）</label>
+          <textarea id="guarantee" class="input" maxlength="${TEXT_MAX}" rows="2" placeholder="一本正經地說服老闆借你錢…"></textarea>
+          <div class="count"><span id="cnt">0</span>/${TEXT_MAX}</div>
+        </article>
+        <button class="btn btn-red btn-big" data-act="submitTicket">👍 蓋手印提交</button>
+        ${hostBar('提前結束填寫 ⏭')}
+      </section>`;
+    S.pad = v.settings.drawing ? createPad($('#pad', root)) : null;
+    const ta = $('#guarantee', root);
+    ta.value = S.draftText || '';
+    $('#cnt', root).textContent = [...ta.value].length;
+    ta.addEventListener('input', () => { S.draftText = ta.value; $('#cnt', root).textContent = [...ta.value].length; });
+    return { destroy() { S.pad = null; } };
+  },
+};
+
+const writingBoss = {
+  key: (v) => `vote:${v.round}`,
+  mount(root, v) {
+    root.innerHTML = `
+      <section class="phase">
+        ${roundBanner(v)}
+        <h2 class="phase-title">本回錢莊突發事件 <span class="js-timer timer-chip"></span></h2>
+        <p class="hint">二選一投票！事件只影響「放款」與「結算」規則。借款人看不到選項。</p>
+        <div class="event-options" id="eo"></div>
+        <div class="card progress-card">借款人交卷進度 <b id="wc"></b>　｜　已投票老闆 <b id="vc"></b></div>
+        <p class="hint">投完票可以打開 💬 聊天室嘴砲</p>
+        ${hostBar('提前結束填寫 ⏭')}
+      </section>`;
+    const up = (v) => {
+      $('#eo', root).innerHTML = (v.eventOptions || []).map((e, i) => `
+        <button class="event-card ${v.myVote === i ? 'on' : ''}" data-act="vote" data-idx="${i}">
+          <span class="ev-title">${esc(e.title)}</span>
+          <span class="ev-desc">${esc(e.desc)}</span>
+          ${v.myVote === i ? '<span class="ev-mark">✔ 我的票</span>' : ''}
+        </button>`).join('');
+      $('#wc', root).textContent = `${v.submittedCount}/${v.borrowers.length}`;
+      $('#vc', root).textContent = `${v.votedCount}/${v.bossIds.length}`;
+    };
+    up(v);
+    return { update: up };
+  },
+};
+
+const writingSpectator = {
+  key: (v) => `wspec:${v.round}`,
+  mount(root, v) {
+    root.innerHTML = `<section class="phase">${roundBanner(v)}${waitHTML('借款人正在填寫當票…', '你這回合觀戰，可以在聊天室嘴砲')}</section>`;
+    return {};
+  },
+};
+
+// ───────── 階段 3：輪流拉票 ─────────
+const pitching = {
+  key: (v) => `pitch:${v.round}:${v.pitchIdx}`,
+  mount(root, v) {
+    const b = v.borrowers[v.pitchIdx];
+    const mine = b.id === S.pid;
+    root.innerHTML = `
+      <section class="phase">
+        ${roundBanner(v)}
+        <div class="pitch-meta"><span>🎤 拉票中 <b>${v.pitchIdx + 1}</b> / ${v.borrowers.length}</span><span class="js-timer timer-chip"></span></div>
+        <div class="pitch-card">${ticketHTML(b, { big: true })}</div>
+        <p class="hint pitch-hint">${mine ? '🔥 輪到你了！開麥克風或在聊天室拼命拉票！' : `聽聽 <b>${esc(b.name)}</b> 怎麼唬爛…`}</p>
+        ${eventBanner(v, true)}
+        ${reactBar()}
+        ${hostBar(v.pitchIdx + 1 < v.borrowers.length ? '下一張 ▶' : '開始放款 ▶')}
+      </section>`;
+    return {};
+  },
+};
+
+// ───────── 階段 4：放款與舉報 ─────────
+function betLimits(v) {
+  return { rules: v.rules, borrowerIds: v.borrowers.map((b) => b.id), tokens: v.tokens };
+}
+
+const bettingBoss = {
+  key: (v) => `bet:${v.round}:${v.myBet?.confirmed ? 1 : 0}`,
+  mount(root, v) {
+    if (v.myBet?.confirmed) {
+      const b = v.myBet;
+      const lines = v.borrowers.map((x) => {
+        if (b.reports.includes(x.id)) return `<li><span>${esc(x.name)}</span><b class="red">🚓 舉報</b></li>`;
+        if (b.stakes[x.id]) return `<li><span>${esc(x.name)}</span><b class="green">${money(b.stakes[x.id])}</b></li>`;
+        return `<li><span>${esc(x.name)}</span><b class="muted">—</b></li>`;
+      }).join('');
+      root.innerHTML = `<section class="phase">${roundBanner(v)}
+        ${waitHTML('💰 放款單已送出！', `等待其他老闆…（<span id="cc">${v.confirmedCount}</span>/${v.bossIds.length}）`)}
+        <div class="card"><div class="stage-label">我的放款單</div><ul class="bet-summary">${lines}</ul>
+        <div class="muted small">未借出 ${money(v.rules.capital - sumStakes(b.stakes))} 將繳回總部</div></div>
+        ${hostBar('提前開獎 ⏭')}</section>`;
+      return { update: (v) => { const el = $('#cc', root); if (el) el.textContent = v.confirmedCount; } };
+    }
+    S.bet = { stakes: { ...(v.myBet?.stakes || {}) }, reports: [...(v.myBet?.reports || [])] };
+    const r = v.rules;
+    root.innerHTML = `
+      <section class="phase phase-bet">
+        <div class="bet-sticky">
+          <div><small>剩餘公款</small><b id="bLeft"></b></div>
+          <div><small>報警舉報令</small><b id="bTok"></b></div>
+          <div><small>倒數</small><b class="js-timer"></b></div>
+        </div>
+        ${eventBanner(v)}
+        ${r.allInOne ? '<p class="hint red">⚠️ 孤注一擲：全部公款只能押一人，可用「ALL IN」按鈕。</p>' : ''}
+        ${r.perTargetCap != null ? `<p class="hint red">⚠️ 限貸令：單人最多 ${money(r.perTargetCap)}</p>` : ''}
+        <div class="bet-list">
+          ${v.borrowers.map((b) => `
+            <div class="bet-card" data-bid="${esc(b.id)}">
+              ${ticketHTML(b, { compact: true })}
+              <div class="bet-ctrl">
+                <button class="btn btn-sm bet-dec" data-act="betDec" data-bid="${esc(b.id)}">-$10K</button>
+                <span class="bet-amt">$0K</span>
+                <button class="btn btn-sm btn-green bet-inc" data-act="betInc" data-bid="${esc(b.id)}">+$10K</button>
+                ${r.allInOne ? `<button class="btn btn-sm btn-yellow" data-act="betAll" data-bid="${esc(b.id)}">ALL IN</button>` : ''}
+                <button class="btn btn-sm bet-report" data-act="betReport" data-bid="${esc(b.id)}">🚓 舉報老賴</button>
+              </div>
+            </div>`).join('')}
+        </div>
+        <div class="bet-footer">
+          <div class="muted small" id="bHint"></div>
+          <button class="btn btn-red btn-big" data-act="confirmBet">💰 確認放款・貼出舉報令</button>
+        </div>
+        ${hostBar('提前開獎 ⏭')}
+      </section>`;
+    updateBetUI(v);
+    return { destroy() { S.bet = null; } };
+  },
+};
+
+function updateBetUI(v = S.view) {
+  const b = S.bet;
+  if (!b || !v?.rules) return;
+  const left = v.rules.capital - sumStakes(b.stakes);
+  $('#bLeft').textContent = money(left);
+  $('#bTok').textContent = `${b.reports.length}/${v.tokens}`;
+  $('#bTok').classList.toggle('red', b.reports.length < v.tokens);
+  for (const card of $$('.bet-card')) {
+    const id = card.dataset.bid;
+    const amt = b.stakes[id] || 0;
+    const rep = b.reports.includes(id);
+    card.classList.toggle('reported', rep);
+    card.classList.toggle('funded', amt > 0);
+    $('.bet-amt', card).textContent = money(amt);
+    $('.bet-dec', card).disabled = amt <= 0;
+    $('.bet-inc', card).disabled = left < 10 || (v.rules.perTargetCap != null && amt + 10 > v.rules.perTargetCap);
+    const rb = $('.bet-report', card);
+    rb.textContent = rep ? '🚓 已舉報（取消）' : '🚓 舉報老賴';
+    rb.classList.toggle('btn-red', rep);
+  }
+  const err = validateBet(b, betLimits(v), true);
+  $('#bHint').textContent = err || `未借出的 ${money(left)} 將繳回總部`;
+}
+
+let draftTimer = 0;
+function pushDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => S.bet && send({ type: 'bet', stakes: S.bet.stakes, reports: S.bet.reports }), 300);
+}
+
+export const betActions = {
+  betInc(el) {
+    const v = S.view, b = S.bet, id = el.dataset.bid;
+    if (!b) return;
+    if (b.reports.includes(id)) b.reports = b.reports.filter((x) => x !== id); // 互斥：先取消舉報
+    if (v.rules.capital - sumStakes(b.stakes) < 10) return toast('公款已經放完了');
+    const cur = b.stakes[id] || 0;
+    if (v.rules.perTargetCap != null && cur + 10 > v.rules.perTargetCap) return toast(`限貸令：單人最多 ${money(v.rules.perTargetCap)}`);
+    b.stakes[id] = cur + 10;
+    pushDraft(); updateBetUI();
+  },
+  betDec(el) {
+    const b = S.bet, id = el.dataset.bid;
+    if (!b || !b.stakes[id]) return;
+    b.stakes[id] -= 10;
+    if (!b.stakes[id]) delete b.stakes[id];
+    pushDraft(); updateBetUI();
+  },
+  betAll(el) {
+    const b = S.bet, id = el.dataset.bid;
+    if (!b) return;
+    b.reports = b.reports.filter((x) => x !== id);
+    b.stakes = { [id]: S.view.rules.capital };
+    pushDraft(); updateBetUI();
+  },
+  betReport(el) {
+    const b = S.bet, id = el.dataset.bid;
+    if (!b) return;
+    if (b.reports.includes(id)) b.reports = b.reports.filter((x) => x !== id);
+    else {
+      delete b.stakes[id]; // 互斥：貼舉報令 → 放款歸零
+      b.reports.push(id);
+      if (b.reports.length > S.view.tokens) b.reports.shift();
+    }
+    pushDraft(); updateBetUI();
+  },
+  confirmBet() {
+    const b = S.bet;
+    if (!b) return;
+    const err = validateBet(b, betLimits(S.view), true);
+    if (err) return toast(err);
+    clearTimeout(draftTimer);
+    send({ type: 'bet', stakes: b.stakes, reports: b.reports, confirm: true });
+    sfx.stamp();
+  },
+};
+
+const bettingWait = {
+  key: (v) => `betwait:${v.round}`,
+  mount(root, v) {
+    root.innerHTML = `
+      <section class="phase">
+        ${roundBanner(v)}
+        ${waitHTML('老闆們正在放款與舉報…', `已確認 <span id="cc">${v.confirmedCount}</span>/${v.bossIds.length}　<span class="js-timer timer-chip"></span>`)}
+        ${eventBanner(v)}
+        ${reactBar()}
+        <p class="hint">${v.myRole.kind === 'borrower' ? '最後機會！在聊天室繼續拉票（或裝可憐）' : ''}</p>
+        <div class="bet-list">${v.borrowers.map((b) => ticketHTML(b, { compact: true })).join('')}</div>
+        ${hostBar('提前開獎 ⏭')}
+      </section>`;
+    return { update: (v) => { $('#cc', root).textContent = v.confirmedCount; } };
+  },
+};
+
+// ───────── 階段 5：開獎 ─────────
+const reveal = {
+  key: (v) => `reveal:${v.round}`,
+  mount(root, v) {
+    const res = v.results;
+    const hide = v.rules?.hideTotals;
+    const timers = [];
+    root.innerHTML = `
+      <section class="phase">
+        ${roundBanner(v)}
+        <h2 class="phase-title">跳票開獎</h2>
+        <div class="reveal-info">落網門檻：<b>≥ ${res.threshold} 票</b>　｜　📰 ${esc(v.event?.title || '')}</div>
+        <div class="reveal-list">
+          ${res.borrowers.map((x, i) => {
+            const b = v.borrowers.find((y) => y.id === x.id) || {};
+            const stamp = x.role === 'honest'
+              ? '<div class="stamp stamp-green">準時入帳 💵</div>'
+              : '<div class="stamp stamp-red">跳票跑路 🏃</div>';
+            const outcome = x.role === 'honest'
+              ? `誠實苦主・收入 ${money(x.earn, true)}${x.gold ? ' <span class="badge badge-yellow">🏅 金牌信用戶</span>' : ''}`
+              : x.caught ? '<span class="red">🚓 職業老賴當場落網！捲款充公</span>'
+              : `<span class="red">職業老賴捲款潛逃成功 ${money(x.earn, true)}</span>`;
+            return `
+              <div class="reveal-card ${x.role} ${x.caught ? 'caught' : ''}" id="rc${i}">
+                <div class="rc-top"><b>${esc(x.name)}</b><span class="rc-col">${esc(b.collateral || '')}</span></div>
+                <div class="rc-row"><span class="rc-raised ${hide ? 'pending' : ''}">吸金 <b>${money(x.raised)}</b></span><span class="rc-rep">🚓 × ${x.reports}</span></div>
+                <div class="rc-out">${outcome}</div>
+                ${stamp}
+                ${x.caught ? '<div class="caught-tag">當場落網</div>' : ''}
+              </div>`;
+          }).join('')}
+        </div>
+        <div class="card my-delta" id="md">
+          <div class="stage-label">我的本回合收支</div>
+          ${res.myDelta.items.length ? `<ul class="delta-list">${res.myDelta.items.map((it) => `<li><span>${esc(it.label)}</span><b class="${it.amount > 0 ? 'green' : it.amount < 0 ? 'red' : 'muted'}">${money(it.amount, true)}</b></li>`).join('')}</ul>` : '<p class="muted">本回合沒有收支</p>'}
+          <div class="delta-total">合計 <b class="${res.myDelta.total >= 0 ? 'green' : 'red'}">${money(res.myDelta.total, true)}</b></div>
+          ${v.final ? '<div class="muted small">🧧 年關軋票夜：所有收益已 ×2</div>' : ''}
+        </div>
+        ${hostBar('看排行榜 ▶')}
+      </section>`;
+    const step = 2400;
+    res.borrowers.forEach((x, i) => {
+      timers.push(setTimeout(() => { $(`#rc${i}`, root)?.classList.add('show'); }, 300 + i * step));
+      timers.push(setTimeout(() => {
+        const el = $(`#rc${i}`, root);
+        if (!el) return;
+        el.classList.add('stamped');
+        sfx.stamp();
+        if (x.role === 'cheat' && x.caught) timers.push(setTimeout(() => sfx.siren(), 350));
+        else if (x.role === 'honest') timers.push(setTimeout(() => sfx.ding(), 350));
+      }, 300 + i * step + 1100));
+    });
+    timers.push(setTimeout(() => {
+      $('#md', root)?.classList.add('show');
+      if (res.myDelta.total > 0) sfx.ding();
+    }, 300 + res.borrowers.length * step + 400));
+    return { destroy() { timers.forEach(clearTimeout); } };
+  },
+};
+
+// ───────── 排行榜 ─────────
+const leaderboard = {
+  key: (v) => `lb:${v.round}`,
+  mount(root, v) {
+    const ps = [...v.players].sort((a, b) => b.vault - a.vault);
+    const last = v.round >= v.totalRounds;
+    root.innerHTML = `
+      <section class="phase">
+        ${roundBanner(v)}
+        <h2 class="phase-title">金庫排行榜 <span class="js-timer timer-chip"></span></h2>
+        <ol class="rank-list">
+          ${ps.map((p, i) => `
+            <li class="${p.id === S.pid ? 'me' : ''} ${p.online ? '' : 'offline'}">
+              <span class="rk">${i + 1}</span><span class="rn">${esc(p.name)}</span>
+              <span class="rd ${p.lastDelta > 0 ? 'green' : p.lastDelta < 0 ? 'red' : 'muted'}">${money(p.lastDelta, true)}</span>
+              <span class="rv ${p.vault < 0 ? 'red' : ''}">${money(p.vault)}</span>
+            </li>`).join('')}
+        </ol>
+        <p class="hint">${last ? '下一步：總結算頒獎！' : `下一回合：ROUND ${v.round + 1}${v.round + 1 === v.totalRounds ? '（🧧 年關軋票夜 ×2）' : ''}`}</p>
+        ${hostBar(last ? '總結算 🏁' : '下一回合 ▶')}
+      </section>`;
+    return {};
+  },
+};
+
+// ───────── 階段 6：總結算 ─────────
+const gameOver = {
+  key: () => 'over',
+  mount(root, v) {
+    sfx.ding();
+    const g = v.gameOver;
+    const top = g.ranking.filter((x) => x.rank <= 3);
+    const pod = [2, 1, 3].map((rk) => top.filter((x) => x.rank === rk));
+    root.innerHTML = `
+      <section class="phase">
+        <h2 class="phase-title center">🏁 總結算</h2>
+        <div class="podium">
+          ${pod.map((group, i) => {
+            const rk = [2, 1, 3][i];
+            return `<div class="pod pod-${rk}">
+              <div class="pod-names">${group.map((x) => `<div>${esc(x.name)}</div>`).join('') || '—'}</div>
+              <div class="pod-vault">${group[0] ? money(group[0].vault) : ''}</div>
+              <div class="pod-block">${rk === 1 ? '👑<br>大金主' : rk}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        <ol class="rank-list">
+          ${g.ranking.map((x) => `<li class="${x.id === S.pid ? 'me' : ''}"><span class="rk">${x.rank}</span><span class="rn">${esc(x.name)}</span><span class="rd muted">🚓${x.hits}</span><span class="rv ${x.vault < 0 ? 'red' : ''}">${money(x.vault)}</span></li>`).join('')}
+        </ol>
+        <h3 class="sub-title">🏆 搞笑稱號</h3>
+        <div class="awards">
+          ${g.awards.map((a) => `<div class="award card"><div class="aw-icon">${a.icon}</div><div><div class="aw-title">【${esc(a.title)}】</div><div class="aw-who">${a.winners.map(esc).join('、')}</div><div class="aw-desc">${esc(a.desc)}</div></div></div>`).join('')}
+        </div>
+        ${v.isHost
+          ? '<button class="btn btn-yellow btn-big" data-act="again">🔁 保留房間・再來一局</button>'
+          : '<p class="hint">等待房主決定是否再來一局…</p>'}
+      </section>`;
+    return {};
+  },
+};
+
+// ───────── 路由 ─────────
+export function pickScreen(v) {
+  if (!v) return home;
+  switch (v.phase) {
+    case 'LOBBY': return lobby;
+    case 'ROUND_INIT': return roundInit;
+    case 'WRITING':
+      return v.myRole.kind === 'borrower' ? writingBorrower : v.myRole.kind === 'boss' ? writingBoss : writingSpectator;
+    case 'PITCHING': return pitching;
+    case 'BETTING': return v.myRole.kind === 'boss' ? bettingBoss : bettingWait;
+    case 'REVEAL': return reveal;
+    case 'LEADERBOARD': return leaderboard;
+    case 'GAME_OVER': return gameOver;
+  }
+  return home;
+}
+
+export { nameOf };
