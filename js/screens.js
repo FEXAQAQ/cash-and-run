@@ -53,7 +53,7 @@ export function ticketHTML(b, { big = false, compact = false, showText = true } 
         ${drawing}
         <div class="ticket-info">
           <dl class="ticket-fields"><dt>抵押品</dt><dd>${esc(b.collateral)}</dd><dt>借錢用途</dt><dd>${esc(b.purpose)}</dd></dl>
-          ${showText ? `<blockquote class="ticket-quote">「${esc(b.text || '')}」${b.afk ? '<small>（系統代填）</small>' : ''}</blockquote>` : ''}
+          ${showText ? `<div class="ticket-say"><div class="say-label">💬 真心話</div><blockquote class="ticket-quote">「${esc(b.text || '')}」${b.afk ? '<small>（系統代填）</small>' : ''}</blockquote></div>` : ''}
         </div>
       </div>
     </article>`;
@@ -64,7 +64,7 @@ const waitHTML = (title, sub) => `<div class="wait card"><div class="wait-spin">
 // ───────── 首頁 ─────────
 const HOW_TO = [
   ['🎭', '抽身分', '借款人秘密抽到<b>誠實苦主</b>或<b>職業老賴</b>，其他人當錢莊老闆。'],
-  ['✏️', '畫當票', '抵押品、借錢用途各<b>二選一</b>，限時畫圖＋寫 40 字還款保證。'],
+  ['✏️', '畫當票', '抵押品、借錢用途各<b>二選一</b>，限時畫圖＋寫一句 40 字真心話。'],
   ['🎤', '拉票', '當票輪流放大展示，借款人用盡嘴砲說服老闆。'],
   ['💰', '放款', '老闆分配 <b>$100K</b> 公款，還得貼出報警舉報令 🚓。'],
   ['🏃', '開獎', '苦主拿回 1.5 倍；老賴捲走 50%，被舉報過半當場落網。'],
@@ -80,7 +80,7 @@ const home = {
           <div class="flyer-tag">急用現金・免保人・當日撥款</div>
           <h1 class="logo">捲款<span>黔逃</span></h1>
           <div class="logo-en">CASH &amp; RUN</div>
-          <p class="flyer-copy">4～10 人派對唬爛遊戲<br>畫出靈魂抵押品，寫下一本正經的還款保證——<br>誰是誠實苦主？誰是職業老賴？</p>
+          <p class="flyer-copy">4～10 人派對唬爛遊戲<br>畫出靈魂抵押品，寫下一本正經的真心話——<br>誰是誠實苦主？誰是職業老賴？</p>
           <div class="flyer-stamp">保證<br>跑路</div>
         </div>
 
@@ -281,7 +281,7 @@ const writingBorrower = {
           <div class="edit-text">
           ${pickGroup('col', '抵押品', v.myRole.colOpts)}
           ${pickGroup('pur', '借錢用途', v.myRole.purOpts)}
-          <label class="pad-label" for="guarantee">🖋 還款保證（限 ${TEXT_MAX} 字）</label>
+          <label class="pad-label" for="guarantee">💬 真心話（限 ${TEXT_MAX} 字）</label>
           <textarea id="guarantee" class="input" maxlength="${TEXT_MAX}" rows="2" placeholder="一本正經地說服老闆借你錢…"></textarea>
           <div class="count"><span id="cnt">0</span>/${TEXT_MAX}</div>
           </div>

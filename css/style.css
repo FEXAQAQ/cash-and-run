@@ -412,7 +412,13 @@ body.shake #screen { animation: shake .3s; }
 .ticket-fields { margin: 0; }
 .ticket-fields dt { font-size: 12px; font-weight: 900; color: var(--red); }
 .ticket-fields dd { margin: 0 0 6px; font-weight: 700; }
-.ticket-quote { margin: 4px 0 0; padding: 8px 10px; background: #fff; border-left: 5px solid var(--ink); font-weight: 900; font-size: 17px; }
+.ticket-say { margin-top: 12px; }
+.say-label { font-size: 12px; font-weight: 900; color: var(--red); margin-bottom: 3px; }
+.ticket-big .ticket-say { margin-top: 18px; }
+.ticket-big .say-label { font-size: 13px; }
+.ticket-compact .ticket-say { margin-top: 6px; }
+.ticket-compact .say-label { font-size: 11px; margin-bottom: 1px; }
+.ticket-quote { margin: 0; padding: 8px 10px; background: #fff; border-left: 5px solid var(--ink); font-weight: 900; font-size: 17px; }
 .ticket-quote small { font-weight: 500; color: #71717a; font-size: 12px; }
 .ticket-big .ticket-img { max-width: 240px; margin: 0 auto; }
 .ticket-big .ticket-quote { font-size: 20px; }

@@ -432,7 +432,7 @@ const actions = {
   },
   submitTicket() {
     const text = [...($('#guarantee')?.value || '').trim()].slice(0, TEXT_MAX).join('');
-    if (!text) return toast('寫一句還款保證吧！');
+    if (!text) return toast('寫一句真心話吧！');
     if (S.pad && S.pad.isEmpty() && !confirm('還沒畫抵押品，確定要直接交卷？')) return;
     const drawing = S.pad?.export() || null;
     send({ type: 'submit', text, drawing, col: S.pick.col, pur: S.pick.pur });
