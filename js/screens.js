@@ -372,10 +372,9 @@ const bettingBoss = {
     const r = v.rules;
     root.innerHTML = `
       <section class="phase phase-bet">
-        <div class="bet-sticky">
-          <div><small>剩餘公款</small><b id="bLeft"></b></div>
-          <div><small>報警舉報令</small><b id="bTok"></b></div>
-        </div>
+        ${roundBanner(v)}
+        <h2 class="phase-title">放款與舉報</h2>
+        <p class="hint">把公款借給你相信的人，並把報警舉報令貼給你懷疑的老賴（同一人不能又借又舉報）。</p>
         ${eventBanner(v)}
         ${r.allInOne ? '<p class="hint red">⚠️ 孤注一擲：全部公款只能押一人，可用「ALL IN」按鈕。</p>' : ''}
         ${r.perTargetCap != null ? `<p class="hint red">⚠️ 限貸令：單人最多 ${money(r.perTargetCap)}</p>` : ''}
@@ -392,9 +391,15 @@ const bettingBoss = {
               </div>
             </div>`).join('')}
         </div>
-        <div class="bet-footer">
-          <div class="muted small" id="bHint"></div>
-          <button class="btn btn-red btn-big" data-act="confirmBet">💰 確認放款・貼出舉報令</button>
+        <div class="bet-bar">
+          <div class="bet-stats">
+            <div class="bet-stat"><small>剩餘公款</small><b id="bLeft"></b></div>
+            <div class="bet-stat"><small>報警舉報令</small><b id="bTok"></b></div>
+          </div>
+          <div class="bet-go">
+            <div class="bet-hint" id="bHint"></div>
+            <button class="btn btn-red bet-confirm" data-act="confirmBet">💰 確認放款・貼出舉報令</button>
+          </div>
         </div>
         ${hostBar('提前開獎 ⏭')}
       </section>`;
