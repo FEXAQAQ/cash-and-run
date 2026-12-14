@@ -318,17 +318,19 @@ body.shake #screen { animation: shake .3s; }
   background-image: radial-gradient(rgba(24, 24, 27, .13) 1px, transparent 1.3px);
   background-size: 7px 7px; background-attachment: fixed;
 }
-.rb-round, .rb-timer {
-  font-family: var(--display); font-size: 20px; line-height: 1.35; padding: 0 10px;
-  font-variant-numeric: tabular-nums; white-space: nowrap;
+.rb-round {
+  font-family: var(--display); font-size: 20px; line-height: 1.35; padding: 0 10px; white-space: nowrap;
+  background: var(--ink); color: var(--yellow); transform: rotate(-1.5deg);
 }
-.rb-round { background: var(--ink); color: var(--yellow); transform: rotate(-1.5deg); }
 .rb-round b { font-family: var(--heavy); font-weight: 900; font-size: 17px; margin-right: 6px; vertical-align: 1px; }
 .rb-round small { font-size: 14px; color: #fff; }
-.rb-timer { background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); transform: rotate(1.5deg); }
+.rb-timer {
+  font-family: var(--body); font-weight: 900; font-size: 14px; line-height: 1.5; white-space: nowrap;
+  font-variant-numeric: tabular-nums; padding: 0 8px; border-radius: 20px;
+  background: #fff; color: var(--ink); border: 2px solid var(--ink);
+}
 .rb-timer:empty { display: none; }
-.rb-timer.urgent { background: var(--red); color: #fff; animation: rb-pulse .5s infinite alternate; }
-@keyframes rb-pulse { from { transform: rotate(1.5deg); } to { transform: rotate(1.5deg) scale(1.1); } }
+.rb-timer.urgent { background: var(--red); border-color: var(--red); color: #fff; animation: pulse .5s infinite alternate; }
 .phase-title { font-family: var(--heavy); font-weight: 900; font-size: 26px; margin: 6px 0 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .phase-title.center { justify-content: center; }
 .sub-title { font-family: var(--heavy); font-weight: 900; font-size: 20px; margin: 18px 0 10px; }
