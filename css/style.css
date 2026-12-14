@@ -357,6 +357,28 @@ body.shake #screen { animation: shake .3s; }
 .ticket-img { border: 2px solid var(--ink); background: var(--ticket); aspect-ratio: 1; width: 100%; display: flex; align-items: center; justify-content: center; }
 .ticket-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .no-img { color: #a1a1aa; font-size: 13px; text-align: center; }
+.role-opt { display: inline; font-weight: 700; }
+.role-or { font-style: normal; font-size: 11px; font-weight: 900; color: var(--red); margin: 0 6px; }
+
+/* 抵押品／用途二選一 */
+.pick-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.pick-label { grid-column: 1 / -1; font-size: 12px; font-weight: 900; color: var(--red); }
+.pick-label small { margin-left: 6px; color: var(--ink); background: var(--yellow); border: 1.5px solid var(--ink); padding: 0 5px; font-size: 11px; }
+.pick-opt {
+  position: relative; text-align: left; font: inherit; font-size: 14px; font-weight: 700; line-height: 1.35;
+  background: #fff; color: var(--ink); border: var(--bw) solid var(--ink); border-radius: 6px;
+  padding: 8px 10px 8px 30px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink);
+  transition: transform .08s, background .12s;
+}
+.pick-opt::before {
+  content: ''; position: absolute; left: 9px; top: 11px; width: 13px; height: 13px;
+  border: 2px solid var(--ink); border-radius: 50%; background: #fff;
+}
+.pick-opt.on { background: #FFF4CC; box-shadow: 3px 3px 0 var(--ink); transform: translate(-1px, -1px); }
+.pick-opt.on::before { background: var(--red); box-shadow: inset 0 0 0 2px #fff; }
+.pick-opt:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+@media (max-width: 420px) { .pick-group { grid-template-columns: 1fr; } }
+
 .ticket-fields { margin: 0; }
 .ticket-fields dt { font-size: 12px; font-weight: 900; color: var(--red); }
 .ticket-fields dd { margin: 0 0 6px; font-weight: 700; }

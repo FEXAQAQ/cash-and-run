@@ -241,4 +241,43 @@ test('房主自訂秒數與回合數', () => {
   assert.equal(eng.phase, 'GAME_OVER');
 });
 
+test('抵押品／用途二選一', () => {
+  const prompts = JSON.parse(readFileSync(new URL('../prompts.json', import.meta.url)));
+  const eng = new HostEngine({ prompts, roomCode: '0000' });
+  clearInterval(eng.timer);
+  const mk = () => ({ send() {} });
+  const ids = [eng.join(mk(), { name: 'H', key: 'k0', isHost: true })];
+  for (let i = 1; i < 6; i++) ids.push(eng.join(mk(), { name: 'P' + i, key: 'k' + i }));
+  ids.forEach((id) => eng.handle(id, { type: 'ready', v: true }));
+  eng.handle(ids[0], { type: 'start' });
+  const r = eng.round;
+  const all = r.borrowers.flatMap((b) => [...b.colOpts, ...b.purOpts]);
+  for (const b of r.borrowers) {
+    assert.equal(b.colOpts.length, 2);
+    assert.equal(b.purOpts.length, 2);
+    assert.equal(b.collateral, b.colOpts[0]); // 預設第 1 張
+  }
+  assert.equal(new Set(all).size, all.length, '選項不可重複');
+  // 自己看得到兩個選項，別人在拉票前完全看不到
+  const [b0, b1, b2] = r.borrowers;
+  const mine = eng.viewFor(b0.id);
+  assert.deepEqual(mine.myRole.colOpts, b0.colOpts);
+  const other = JSON.stringify(eng.viewFor(r.bossIds[0]));
+  for (const x of [...b0.colOpts, ...b0.purOpts]) assert.ok(!other.includes(x));
+  assert.ok(!JSON.stringify(eng.viewFor(b1.id)).includes(b0.colOpts[1]));
+  eng.skip(); // → WRITING
+  eng.handle(b0.id, { type: 'submit', text: 'ok', col: 1, pur: 1 });
+  eng.handle(b1.id, { type: 'submit', text: 'ok', col: 7, pur: 'x' }); // 非法索引 → 預設
+  assert.equal(b0.collateral, b0.colOpts[1]);
+  assert.equal(b0.purpose, b0.purOpts[1]);
+  assert.equal(b1.collateral, b1.colOpts[0]);
+  assert.equal(b1.purpose, b1.purOpts[0]);
+  eng.skip(); // 其餘 AFK → PITCHING
+  assert.equal(b2.collateral, b2.colOpts[0]);
+  assert.equal(eng.phase, 'PITCHING');
+  const pub = eng.viewFor(r.bossIds[0]).borrowers.find((b) => b.id === b0.id);
+  assert.equal(pub.collateral, b0.colOpts[1]);
+  assert.ok(!JSON.stringify(eng.viewFor(r.bossIds[0])).includes(b0.colOpts[0])); // 沒選的不公開
+});
+
 console.log(`\n${passed} tests passed`);

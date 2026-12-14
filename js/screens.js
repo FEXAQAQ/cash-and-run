@@ -23,7 +23,10 @@ const eventBanner = (v, small = false) =>
 
 function roleHTML(r) {
   if (r.kind === 'borrower') {
-    const card = `<dl class="role-ticket"><dt>抵押品</dt><dd>${esc(r.collateral)}</dd><dt>借錢用途</dt><dd>${esc(r.purpose)}</dd></dl>`;
+    const opts = (a) => a.map((x) => `<span class="role-opt">${esc(x)}</span>`).join('<i class="role-or">或</i>');
+    const card = r.submitted || !r.colOpts
+      ? `<dl class="role-ticket"><dt>抵押品</dt><dd>${esc(r.collateral)}</dd><dt>借錢用途</dt><dd>${esc(r.purpose)}</dd></dl>`
+      : `<dl class="role-ticket"><dt>抵押品（二選一）</dt><dd>${opts(r.colOpts)}</dd><dt>借錢用途（二選一）</dt><dd>${opts(r.purOpts)}</dd></dl>`;
     return r.role === 'cheat'
       ? `<div class="role role-cheat"><div class="role-title">職業老賴 🏃</div><p>騙越多越爽！吸金 <b>50%</b> 捲款入袋，但被舉報達門檻就當場落網充公。</p>${card}</div>`
       : `<div class="role role-honest"><div class="role-title">誠實苦主 🙏</div><p>拚命拉票吸金，可分紅 <b>30%</b>。演太浮誇會被當成老賴舉報喔！</p>${card}</div>`;
@@ -235,6 +238,14 @@ const roundInit = {
 };
 
 // ───────── 階段 2：填寫當票／事件投票 ─────────
+// 二選一：選擇只存在本機，連同當票一起送出
+const pickGroup = (field, label, opts) => `
+  <div class="pick-group" role="radiogroup" aria-label="${label}">
+    <div class="pick-label">${label}<small>二選一</small></div>
+    ${opts.map((o, i) => `<button type="button" class="pick-opt ${S.pick[field] === i ? 'on' : ''}" role="radio"
+      aria-checked="${S.pick[field] === i}" data-act="pickOpt" data-field="${field}" data-idx="${i}">${esc(o)}</button>`).join('')}
+  </div>`;
+
 const writingBorrower = {
   key: (v) => `write:${v.round}:${v.myRole.submitted ? 1 : 0}`,
   mount(root, v) {
@@ -256,7 +267,8 @@ const writingBorrower = {
           <div class="edit-grid ${v.settings.drawing ? '' : 'no-draw'}">
           ${v.settings.drawing ? '<div class="edit-draw"><div class="pad-label">✏️ 畫出你的抵押品</div><div id="pad"></div></div>' : ''}
           <div class="edit-text">
-          <dl class="ticket-fields"><dt>抵押品</dt><dd>${esc(v.myRole.collateral)}</dd><dt>借錢用途</dt><dd>${esc(v.myRole.purpose)}</dd></dl>
+          ${pickGroup('col', '抵押品', v.myRole.colOpts)}
+          ${pickGroup('pur', '借錢用途', v.myRole.purOpts)}
           <label class="pad-label" for="guarantee">🖋 還款保證（限 ${TEXT_MAX} 字）</label>
           <textarea id="guarantee" class="input" maxlength="${TEXT_MAX}" rows="2" placeholder="一本正經地說服老闆借你錢…"></textarea>
           <div class="count"><span id="cnt">0</span>/${TEXT_MAX}</div>

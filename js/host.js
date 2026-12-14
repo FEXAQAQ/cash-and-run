@@ -236,11 +236,17 @@ export class HostEngine {
     // 優先挑選登台次數最少者（同次數隨機）
     const chosen = shuffle(online.slice()).sort((a, b) => a.borrowCount - b.borrowCount).slice(0, bCount);
     const roles = shuffle([...Array(cheats).fill('cheat'), ...Array(bCount - cheats).fill('honest')]);
-    const cols = this.decks.collaterals.draw(bCount);
-    const purs = this.decks.purposes.draw(bCount);
+    // 每位借款人各抽 2 張抵押品／用途，填寫時二選一（未選則預設第 1 張）
+    const cols = this.decks.collaterals.draw(bCount * 2);
+    const purs = this.decks.purposes.draw(bCount * 2);
     const borrowers = shuffle(chosen.map((p, i) => {
       p.borrowCount++;
-      return { id: p.id, role: roles[i], collateral: cols[i], purpose: purs[i], text: '', drawing: null, submitted: false, afk: false };
+      const colOpts = cols.slice(i * 2, i * 2 + 2);
+      const purOpts = purs.slice(i * 2, i * 2 + 2);
+      return {
+        id: p.id, role: roles[i], colOpts, purOpts, collateral: colOpts[0], purpose: purOpts[0],
+        text: '', drawing: null, submitted: false, afk: false,
+      };
     }));
     const bossIds = online.filter((p) => !chosen.includes(p)).map((p) => p.id);
     this.round = {
@@ -261,7 +267,7 @@ export class HostEngine {
     this.setPhase('WRITING', this.settings.writeSec * 1000);
     for (const b of r.borrowers) {
       const p = this.players.get(b.id);
-      if (p?.bot) this.later(rand(2500, 7000), () => this.submit(p, { text: pick(this.prompts.afkExcuses) }));
+      if (p?.bot) this.later(rand(2500, 7000), () => this.submit(p, { text: pick(this.prompts.afkExcuses), col: Math.random() < 0.5 ? 0 : 1, pur: Math.random() < 0.5 ? 0 : 1 }));
     }
     for (const id of r.bossIds) {
       const p = this.players.get(id);
@@ -274,6 +280,8 @@ export class HostEngine {
     if (this.phase !== 'WRITING') return;
     const b = this.round.borrowers.find((x) => x.id === p.id);
     if (!b || b.submitted) return;
+    if (msg.col === 0 || msg.col === 1) b.collateral = b.colOpts[msg.col] ?? b.collateral;
+    if (msg.pur === 0 || msg.pur === 1) b.purpose = b.purOpts[msg.pur] ?? b.purpose;
     b.text = clean(msg.text, TEXT_MAX);
     if (!b.text) { b.text = pick(this.prompts.afkExcuses); b.afk = true; }
     const d = msg.drawing;
@@ -488,13 +496,16 @@ export class HostEngine {
       v.tokens = r.tokens;
       v.bossIds = r.bossIds;
       v.borrowers = r.borrowers.map((b) => ({
-        id: b.id, name: this.players.get(b.id)?.name ?? '???', collateral: b.collateral, purpose: b.purpose,
-        submitted: b.submitted,
-        ...(showText ? { text: b.text, afk: b.afk } : {}),
+        id: b.id, name: this.players.get(b.id)?.name ?? '???', submitted: b.submitted,
+        // 抵押品／用途在借款人選定前不外流（拉票階段才公開）
+        ...(showText ? { collateral: b.collateral, purpose: b.purpose, text: b.text, afk: b.afk } : {}),
       }));
       v.submittedCount = r.borrowers.filter((b) => b.submitted).length;
       const mine = r.borrowers.find((b) => b.id === pid);
-      if (mine) v.myRole = { kind: 'borrower', role: mine.role, collateral: mine.collateral, purpose: mine.purpose, submitted: mine.submitted };
+      if (mine) v.myRole = {
+        kind: 'borrower', role: mine.role, colOpts: mine.colOpts, purOpts: mine.purOpts,
+        collateral: mine.collateral, purpose: mine.purpose, submitted: mine.submitted,
+      };
       else if (r.bossIds.includes(pid)) v.myRole = { kind: 'boss', capital: r.rules ? r.rules.capital : 100, tokens: r.tokens };
       else v.myRole = { kind: 'spectator' };
       v.votedCount = Object.keys(r.votes).length;

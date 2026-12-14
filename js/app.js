@@ -83,7 +83,7 @@ function render() {
   }
   if (mode !== 'game') setChatOpen(false);
   if (v && v.phase !== lastPhase) {
-    if (v.phase === 'ROUND_INIT') { S.draftText = ''; S.drawings = {}; }
+    if (v.phase === 'ROUND_INIT') { S.draftText = ''; S.drawings = {}; S.pick = { col: 0, pur: 0 }; }
     lastPhase = v.phase;
   }
   renderTopbar();
@@ -405,12 +405,21 @@ const actions = {
   again() { send({ type: 'again' }); },
   vote(el) { send({ type: 'vote', idx: +el.dataset.idx }); },
   react(el) { send({ type: 'react', emoji: el.dataset.emoji }); },
+  pickOpt(el) {
+    const { field, idx } = el.dataset;
+    S.pick[field] = +idx;
+    for (const b of el.parentElement.querySelectorAll('.pick-opt')) {
+      const on = b === el;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on);
+    }
+  },
   submitTicket() {
     const text = [...($('#guarantee')?.value || '').trim()].slice(0, TEXT_MAX).join('');
     if (!text) return toast('寫一句還款保證吧！');
     if (S.pad && S.pad.isEmpty() && !confirm('還沒畫抵押品，確定要直接交卷？')) return;
     const drawing = S.pad?.export() || null;
-    send({ type: 'submit', text, drawing });
+    send({ type: 'submit', text, drawing, col: S.pick.col, pur: S.pick.pur });
     S.draftText = '';
     sfx.stamp();
   },
