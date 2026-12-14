@@ -1,6 +1,6 @@
 // 房主權威引擎（GDD §3、§7）：所有狀態只存在房主瀏覽器記憶體
 import {
-  PHASE_MS, MIN_PLAYERS, MAX_PLAYERS, TEXT_MAX, CHAT_KEEP, CHAT_MAX, NAME_MAX, REACTIONS, getSchedule,
+  PHASE_MS, MIN_PLAYERS, MAX_PLAYERS, TEXT_MAX, CHAT_KEEP, CHAT_MAX, NAME_MAX, REACTIONS, getSchedule, TUNABLES, defaultSettings,
 } from './config.js';
 import { Deck, shuffle, pick } from './deck.js';
 import { rulesFor, validateBet, scoreRound, mergeStats, newStats, rankPlayers, computeAwards } from './scoring.js';
@@ -18,7 +18,7 @@ export class HostEngine {
     this.conns = {};
     this.chat = [];
     this.chatSeq = 0;
-    this.settings = { drawing: true, dual: false };
+    this.settings = defaultSettings();
     this.decks = {
       collaterals: new Deck(prompts.collaterals),
       purposes: new Deck(prompts.purposes),
@@ -172,6 +172,9 @@ export class HostEngine {
         if (host && this.phase === 'LOBBY') {
           if ('drawing' in msg) this.settings.drawing = !!msg.drawing;
           if ('dual' in msg) this.settings.dual = !!msg.dual;
+          for (const [k, t] of Object.entries(TUNABLES)) {
+            if (k in msg && t.options.includes(Number(msg[k]))) this.settings[k] = Number(msg[k]);
+          }
           this.broadcast();
         }
         break;
@@ -212,7 +215,7 @@ export class HostEngine {
     if (!this.canStart()) return;
     const n = this.players.size;
     const dual = this.settings.dual && n === 10;
-    this.game = { schedule: getSchedule(n, dual), roundIdx: -1, dual };
+    this.game = { schedule: getSchedule(n, dual, this.settings.rounds), roundIdx: -1, dual };
     for (const p of this.list()) { p.vault = 0; p.lastDelta = 0; p.borrowCount = 0; p.stats = newStats(); }
     this.sys(`🎲 遊戲開始！${n} 人局，共 ${this.game.schedule.rounds} 回合${dual ? '（雙老賴模式）' : ''}`);
     this.nextRound();
@@ -242,7 +245,7 @@ export class HostEngine {
     const bossIds = online.filter((p) => !chosen.includes(p)).map((p) => p.id);
     this.round = {
       idx: g.roundIdx,
-      final: g.roundIdx === g.schedule.rounds - 1,
+      final: g.schedule.rounds > 1 && g.roundIdx === g.schedule.rounds - 1,
       borrowers, bossIds,
       tokens: Math.min(g.schedule.tokens, bCount),
       eventOptions: this.decks.events.draw(2),
@@ -255,7 +258,7 @@ export class HostEngine {
 
   toWriting() {
     const r = this.round;
-    this.setPhase('WRITING', PHASE_MS.WRITING);
+    this.setPhase('WRITING', this.settings.writeSec * 1000);
     for (const b of r.borrowers) {
       const p = this.players.get(b.id);
       if (p?.bot) this.later(rand(2500, 7000), () => this.submit(p, { text: pick(this.prompts.afkExcuses) }));
@@ -318,7 +321,7 @@ export class HostEngine {
     r.drawingsSent = true;
     this.broadcastRaw({ type: 'drawings', map: this.drawingMap() });
     r.pitchIdx = 0;
-    this.setPhase('PITCHING', PHASE_MS.PITCH_EACH);
+    this.setPhase('PITCHING', this.settings.pitchSec * 1000);
     this.sys(`📰 本回錢莊突發事件：【${r.event.title}】`);
     this.broadcast();
   }
@@ -327,7 +330,7 @@ export class HostEngine {
     const r = this.round;
     r.pitchIdx++;
     if (r.pitchIdx >= r.borrowers.length) return this.toBetting();
-    this.deadline = Date.now() + PHASE_MS.PITCH_EACH;
+    this.deadline = Date.now() + this.settings.pitchSec * 1000;
     this.broadcast();
   }
 
@@ -335,7 +338,7 @@ export class HostEngine {
     const r = this.round;
     r.bets = {};
     for (const id of r.bossIds) r.bets[id] = { stakes: {}, reports: [], confirmed: false, auto: false };
-    this.setPhase('BETTING', PHASE_MS.BETTING);
+    this.setPhase('BETTING', this.settings.betSec * 1000);
     for (const id of r.bossIds) {
       const p = this.players.get(id);
       if (p?.bot) this.later(rand(2000, 8000), () => this.bet(p, { ...this.botBet(), confirm: true }));

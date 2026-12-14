@@ -30,11 +30,27 @@ const TABLE = {
   10: [4, 3, 3],
 };
 
-export function getSchedule(n, dual = false) {
-  if (n >= 10 && dual) return { rounds: 2, borrowers: [5, 5], cheats: 2, tokens: 2 };
-  const b = TABLE[Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, n))];
-  return { rounds: b.length, borrowers: b.slice(), cheats: 1, tokens: 1 };
+// rounds：0 = 依人數自動（GDD 標準，人人登台次數相同）；>0 = 房主自訂回合數（循環沿用該人數的每回合借款人數）
+export function getSchedule(n, dual = false, rounds = 0) {
+  const base = n >= 10 && dual
+    ? { borrowers: [5, 5], cheats: 2, tokens: 2 }
+    : { borrowers: TABLE[Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, n))], cheats: 1, tokens: 1 };
+  const len = rounds > 0 ? rounds : base.borrowers.length;
+  const borrowers = Array.from({ length: len }, (_, i) => base.borrowers[i % base.borrowers.length]);
+  return { rounds: len, borrowers, cheats: base.cheats, tokens: base.tokens };
 }
+
+// 房主可調參數（大廳設定）：允許值白名單與預設值；rounds 的 0 代表「依人數自動」
+export const TUNABLES = {
+  writeSec: { label: '✏️ 畫圖填寫時間', options: [30, 45, 60, 90, 120], def: 60, unit: '秒' },
+  pitchSec: { label: '🎤 每張拉票時間', options: [10, 15, 20, 30, 45], def: 15, unit: '秒' },
+  betSec: { label: '💰 放款時間', options: [20, 35, 50, 60, 90], def: 35, unit: '秒' },
+  rounds: { label: '🔁 回合數', options: [0, 1, 2, 3, 4, 5, 6, 8], def: 0, unit: '回合' },
+};
+export const defaultSettings = () => ({
+  drawing: true, dual: false,
+  ...Object.fromEntries(Object.entries(TUNABLES).map(([k, t]) => [k, t.def])),
+});
 
 // 落網門檻：依「當前在線老闆數」動態計算。標準 50%（2 人以下需全中）。
 export function arrestThreshold(bosses, pct = 0.5) {

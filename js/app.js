@@ -398,6 +398,7 @@ const actions = {
   },
   ready(el) { send({ type: 'ready', v: el.dataset.val === '1' }); },
   setting(el) { send({ type: 'settings', [el.dataset.key]: el.dataset.val === '1' }); },
+  tune(el) { if (el.dataset.val !== '') send({ type: 'settings', [el.dataset.key]: Number(el.dataset.val) }); },
   kick(el) { send({ type: 'kick', pid: el.dataset.pid }); },
   start() { send({ type: 'start' }); },
   skip() { send({ type: 'skip' }); },

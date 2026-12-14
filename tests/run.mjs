@@ -209,4 +209,36 @@ test('HostEngine 斷線重算與重新連線', () => {
   assert.equal(h3.msgs[0].type, 'reject');
 });
 
+test('房主自訂秒數與回合數', () => {
+  assert.deepEqual(getSchedule(6, false, 6).borrowers, [3, 3, 3, 3, 3, 3]);
+  assert.deepEqual(getSchedule(7, false, 5).borrowers, [3, 2, 2, 3, 2]);
+  assert.equal(getSchedule(8, false, 0).rounds, 2);
+  const prompts = JSON.parse(readFileSync(new URL('../prompts.json', import.meta.url)));
+  const eng = new HostEngine({ prompts, roomCode: '0000' });
+  clearInterval(eng.timer);
+  const h = { send() {} };
+  const ids = [eng.join(h, { name: 'H', key: 'k0', isHost: true })];
+  for (let i = 1; i < 4; i++) ids.push(eng.join({ send() {} }, { name: 'P' + i, key: 'k' + i }));
+  eng.handle(ids[1], { type: 'settings', writeSec: 30 }); // 非房主無效
+  assert.equal(eng.settings.writeSec, 60);
+  eng.handle(ids[0], { type: 'settings', writeSec: 999, pitchSec: 'x' }); // 非白名單無效
+  assert.equal(eng.settings.writeSec, 60);
+  assert.equal(eng.settings.pitchSec, 15);
+  eng.handle(ids[0], { type: 'settings', writeSec: 30, pitchSec: 45, betSec: 90, rounds: 1 });
+  assert.deepEqual([eng.settings.writeSec, eng.settings.pitchSec, eng.settings.betSec, eng.settings.rounds], [30, 45, 90, 1]);
+  ids.forEach((id) => eng.handle(id, { type: 'ready', v: true }));
+  eng.handle(ids[0], { type: 'start' });
+  assert.equal(eng.game.schedule.rounds, 1);
+  assert.equal(eng.round.final, false); // 只有 1 回合不觸發 ×2
+  eng.skip();
+  assert.ok(Math.abs(eng.deadline - Date.now() - 30000) < 200);
+  eng.skip();
+  assert.ok(Math.abs(eng.deadline - Date.now() - 45000) < 200);
+  for (let i = 0; i < eng.round.borrowers.length; i++) eng.skip();
+  assert.equal(eng.phase, 'BETTING');
+  assert.ok(Math.abs(eng.deadline - Date.now() - 90000) < 200);
+  eng.skip(); eng.skip(); eng.skip();
+  assert.equal(eng.phase, 'GAME_OVER');
+});
+
 console.log(`\n${passed} tests passed`);

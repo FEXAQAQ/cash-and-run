@@ -1,6 +1,6 @@
 // 各階段畫面：mount 時建立 DOM，update 時只更新動態區塊
 import { S, send, esc, $, $$, nameOf, toast, ticketNo } from './state.js';
-import { money, REACTIONS, TEXT_MAX, MIN_PLAYERS, MAX_PLAYERS, getSchedule } from './config.js';
+import { money, REACTIONS, TEXT_MAX, MIN_PLAYERS, MAX_PLAYERS, getSchedule, TUNABLES } from './config.js';
 import { validateBet, sumStakes } from './scoring.js';
 import { createPad } from './canvas.js';
 import { sfx } from './audio.js';
@@ -96,11 +96,12 @@ const home = {
           <summary>📜 遊戲規則速覽</summary>
           <ol>
             <li>每回合幾位玩家上台當<b>借款人</b>，秘密抽到【誠實苦主】或【職業老賴】，拿到荒謬的抵押品與借錢用途。</li>
-            <li>借款人 60 秒內畫抵押品、寫 40 字還款保證；其他人當<b>錢莊老闆</b>，投票選本回突發事件。</li>
-            <li>每張當票輪流拉票 15 秒，大家用語音或聊天室嘴砲。</li>
+            <li>借款人限時（預設 60 秒）畫抵押品、寫 40 字還款保證；其他人當<b>錢莊老闆</b>，投票選本回突發事件。</li>
+            <li>每張當票輪流拉票（預設 15 秒），大家用語音或聊天室嘴砲。</li>
             <li>老闆們把 $100K 公款分給借款人，並<b>必須</b>貼出報警舉報令 🚓（同一人不能又借又舉報）。</li>
             <li>開獎！誠實苦主連本帶利 1.5 倍；老賴捲走 50%，但被舉報過半就當場落網。</li>
             <li>最後一回合「年關軋票夜」收益 ×2，金庫最多的人就是大金主！</li>
+            <li>房主可在大廳調整畫圖、拉票、放款秒數與回合數。</li>
           </ol>
         </details>`);
     if (matchMedia('(min-width: 900px)').matches) root.querySelector('.rules').open = true;
@@ -112,6 +113,28 @@ const home = {
 };
 
 // ───────── 大廳 ─────────
+const tuneText = (k, val, t) => (k === 'rounds' && val === 0 ? '自動' : `${val} ${t.unit}`);
+function tuner(k, t, v) {
+  const val = v.settings[k];
+  const i = t.options.indexOf(val);
+  const value = `<span class="tune-val">${tuneText(k, val, t)}</span>`;
+  return `<div class="tune"><span class="tg-label">${t.label}</span>${v.isHost
+    ? `<span class="tune-ctrl">
+         <button class="tune-btn" data-act="tune" data-key="${k}" data-val="${t.options[i - 1] ?? ''}" ${i <= 0 ? 'disabled' : ''} aria-label="減少">◀</button>
+         ${value}
+         <button class="tune-btn" data-act="tune" data-key="${k}" data-val="${t.options[i + 1] ?? ''}" ${i >= t.options.length - 1 ? 'disabled' : ''} aria-label="增加">▶</button>
+       </span>`
+    : value}</div>`;
+}
+function schedText(n, sch, rounds) {
+  if (n < MIN_PLAYERS) return `至少 ${MIN_PLAYERS} 人才能開局（目前 ${n} 人）`;
+  const per = sch.borrowers.reduce((a, b) => a + b, 0) / n;
+  const fair = Number.isInteger(per);
+  return `${n} 人局：共 <b>${sch.rounds}</b> 回合${rounds ? '（自訂）' : '（依人數自動）'}，每回合 ${[...new Set(sch.borrowers)].join(' / ')} 位借款人<br>`
+    + (fair ? `每人登台 ${per} 次` : `每人登台約 ${per.toFixed(1)} 次（自訂回合數，次數可能差 1）`)
+    + (sch.rounds > 1 ? '・最後一回合收益 ×2' : '');
+}
+
 const lobby = {
   key: () => 'lobby',
   mount(root, v) {
@@ -152,14 +175,15 @@ const lobby = {
       $('#lp', root).innerHTML = slots.join('');
       $('#lpn', root).textContent = v.players.length;
       const n = v.players.length;
-      const sch = getSchedule(Math.max(MIN_PLAYERS, n), v.settings.dual && n === 10);
+      const sch = getSchedule(Math.max(MIN_PLAYERS, n), v.settings.dual && n === 10, v.settings.rounds);
       const toggle = (key, label, on, note = '') => v.isHost
         ? `<button class="toggle ${on ? 'on' : ''}" data-act="setting" data-key="${key}" data-val="${on ? 0 : 1}"><span class="tg-label">${label}${note}</span><span class="tg-pill">${on ? '開' : '關'}</span></button>`
         : `<div class="toggle ro ${on ? 'on' : ''}"><span class="tg-label">${label}${note}</span><span class="tg-pill">${on ? '開' : '關'}</span></div>`;
       $('#ls', root).innerHTML = `
         ${toggle('drawing', '🎨 靈魂塗鴉', v.settings.drawing)}
         ${toggle('dual', '👥 10 人雙老賴模式', v.settings.dual, n === 10 ? '' : '<small>（滿 10 人才生效）</small>')}
-        <div class="sched">${n >= MIN_PLAYERS ? `${n} 人局：共 <b>${sch.rounds}</b> 回合，每回合 ${[...new Set(sch.borrowers)].join(' / ')} 位借款人` : `至少 ${MIN_PLAYERS} 人才能開局（目前 ${n} 人）`}</div>`;
+        ${Object.entries(TUNABLES).map(([k, t]) => tuner(k, t, v)).join('')}
+        <div class="sched">${schedText(n, sch, v.settings.rounds)}</div>`;
       const readyN = v.players.filter((p) => p.ready).length;
       $('#la', root).innerHTML = v.isHost
         ? `<button class="btn btn-red btn-big" data-act="start" ${v.canStart ? '' : 'disabled'}>🎲 開始遊戲</button>
