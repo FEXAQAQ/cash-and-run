@@ -47,37 +47,18 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/writing.jpg" alt="填寫當票：手繪抵押品"></td>
-    <td width="50%"><img src="docs/screenshots/betting.jpg" alt="放款與報警舉報"></td>
+    <td width="33%"><img src="docs/screenshots/writing.jpg" alt="填寫當票：手繪抵押品、寫真心話"></td>
+    <td width="33%"><img src="docs/screenshots/betting.jpg" alt="放款與報警舉報"></td>
+    <td width="33%"><img src="docs/screenshots/reveal.jpg" alt="跳票開獎"></td>
   </tr>
   <tr>
-    <td align="center"><sub>✏️ 60 秒內畫出抵押品、寫下 40 字真心話</sub></td>
-    <td align="center"><sub>💰 分配 $100K 公款，還得貼出報警舉報令</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/reveal.jpg" alt="跳票開獎"></td>
-    <td><img src="docs/screenshots/awards.jpg" alt="搞笑稱號頒獎"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>🏃 蓋章開獎：準時入帳，還是跳票跑路？</sub></td>
-    <td align="center"><sub>🏆 盤子大金主、詐騙界祖師爺……搞笑稱號頒獎</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/lobby.jpg" alt="開房大廳"></td>
-    <td><img src="docs/screenshots/vote.jpg" alt="錢莊突發事件投票"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>🏦 4 碼房號＋QR Code，掃了就進房</sub></td>
-    <td align="center"><sub>📰 老闆們投票決定本回合的突發事件</sub></td>
+    <td align="center"><sub>✏️ 畫抵押品、寫真心話</sub></td>
+    <td align="center"><sub>💰 放款＋貼舉報令</sub></td>
+    <td align="center"><sub>🏃 蓋章開獎</sub></td>
   </tr>
 </table>
 
-<p align="center">
-  <img src="docs/screenshots/mobile-role.jpg" alt="手機：查看秘密身分" width="30%">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/mobile-bet.jpg" alt="手機：放款畫面" width="30%">
-  <br><sub>📱 手機優先設計：身分卡一點就蓋起來、拇指就能放款</sub>
-</p>
+<p align="center"><sub>📱 手機、平板、電腦都有專屬版面，打開網頁就能玩。</sub></p>
 
 ---
 
@@ -156,7 +137,7 @@
 
 | 你的身分 | 收入 |
 | :-- | :-- |
-| 🙏 誠實苦主 | 吸到的錢 **30%** 分紅；被誣告每票再賠你 $15K |
+| 🙏 誠實苦主 | 吸到的錢 **30%** 分紅；被誣告每票再賠你 $15K（最多 $30K） |
 | 🏃 職業老賴 | 吸到的錢 **50%** 捲款入袋——前提是沒被抓 |
 | 💼 錢莊老闆 | 借給苦主拿回 **1.5 倍**；借給老賴血本無歸；抓到老賴 **+$40K**；誣告好人 **-$15K** |
 
