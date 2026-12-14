@@ -630,7 +630,7 @@ const gameOver = {
             </div>
             <div class="runners">${runner(2)}${runner(3)}</div>
             ${v.isHost
-              ? '<button class="btn btn-yellow btn-big over-again" data-act="again">🔁 保留房間・再來一局</button>'
+              ? '<button class="btn btn-yellow btn-big over-again" data-act="again">🔁 再來一局<small>保留房間與玩家</small></button>'
               : '<p class="hint">等待房主決定是否再來一局…</p>'}
           </div>
           <div class="ledger">
