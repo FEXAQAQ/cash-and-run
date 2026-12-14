@@ -35,7 +35,7 @@ function roleHTML(r) {
 
 const secretHTML = (role, mini = false) => `
   <div class="secret ${mini ? 'mini' : ''}" data-hold>
-    <div class="secret-cover"><span class="secret-stamp">機密檔案</span><span>👆 長按查看身分</span></div>
+    <div class="secret-cover"><span class="secret-stamp">機密檔案</span><span>👆 <span class="touch-only">長按</span><span class="mouse-only">按住滑鼠</span>查看身分</span></div>
     <div class="secret-body">${roleHTML(role)}</div>
   </div>`;
 
@@ -67,6 +67,7 @@ const home = {
     const room = (params.get('room') || '').replace(/\D/g, '').slice(0, 4);
     root.innerHTML = `
       <section class="home">
+        <div class="home-hero">
         <div class="flyer card">
           <div class="flyer-tag">急用現金・免保人・當日撥款</div>
           <h1 class="logo">捲款<span>黔逃</span></h1>
@@ -74,6 +75,8 @@ const home = {
           <p class="flyer-copy">4～10 人派對唬爛遊戲<br>畫出靈魂抵押品，寫下一本正經的還款保證——<br>誰是誠實苦主？誰是職業老賴？</p>
           <div class="flyer-stamp">保證<br>跑路</div>
         </div>
+        </div>
+        <div class="home-form">
         <label class="field-label">你的暱稱
           <input id="nameInput" class="input" maxlength="12" placeholder="例如：信用破產阿明" autocomplete="nickname">
         </label>
@@ -85,6 +88,10 @@ const home = {
         </div>
         <div class="or">— 或者自己開一間錢莊 —</div>
         <button class="btn btn-yellow btn-big" data-act="create">🏦 開新房間（當房主）</button>
+        <p class="foot">純網頁 P2P 連線・房主關閉分頁即解散・零資料庫</p>
+        </div>
+      </section>`;
+    root.querySelector('.home-hero').insertAdjacentHTML('beforeend', `
         <details class="rules card">
           <summary>📜 遊戲規則速覽</summary>
           <ol>
@@ -95,9 +102,8 @@ const home = {
             <li>開獎！誠實苦主連本帶利 1.5 倍；老賴捲走 50%，但被舉報過半就當場落網。</li>
             <li>最後一回合「年關軋票夜」收益 ×2，金庫最多的人就是大金主！</li>
           </ol>
-        </details>
-        <p class="foot">純網頁 P2P 連線・房主關閉分頁即解散・零資料庫</p>
-      </section>`;
+        </details>`);
+    if (matchMedia('(min-width: 900px)').matches) root.querySelector('.rules').open = true;
     const ni = $('#nameInput', root);
     ni.value = localStorage.getItem('cr_name') || '';
     if (room) (ni.value ? $('#codeInput', root) : ni).focus();
@@ -111,6 +117,7 @@ const lobby = {
   mount(root, v) {
     root.innerHTML = `
       <section class="lobby">
+        <div class="lobby-side">
         <div class="room-box card">
           <div class="room-left">
             <div class="room-label">房號 ROOM</div>
@@ -119,9 +126,13 @@ const lobby = {
           </div>
           <div class="qr" id="qr" title="掃描加入"></div>
         </div>
-        <div class="lobby-players" id="lp"></div>
         <div class="settings card" id="ls"></div>
+        </div>
+        <div class="lobby-main">
+        <div class="stage-label">錢莊成員（<span id="lpn"></span>/10）</div>
+        <div class="lobby-players" id="lp"></div>
         <div class="lobby-actions" id="la"></div>
+        </div>
       </section>`;
     makeQR($('#qr', root), inviteLink(v.roomCode));
     const up = (v) => {
@@ -139,6 +150,7 @@ const lobby = {
           : `<div class="pcard empty">等待加入…</div>`);
       }
       $('#lp', root).innerHTML = slots.join('');
+      $('#lpn', root).textContent = v.players.length;
       const n = v.players.length;
       const sch = getSchedule(Math.max(MIN_PLAYERS, n), v.settings.dual && n === 10);
       const toggle = (key, label, on, note = '') => v.isHost
@@ -183,11 +195,13 @@ const roundInit = {
       <section class="phase">
         ${roundBanner(v)}
         <h2 class="phase-title">派發秘密身分</h2>
+        <div class="split">
         ${secretHTML(v.myRole)}
         <div class="card stage">
           <div class="stage-label">本回合登台借款人</div>
           <div class="chips">${v.borrowers.map((b) => `<span class="chip ${b.id === S.pid ? 'chip-me' : ''}">${esc(b.name)}</span>`).join('')}</div>
           <div class="stage-sub">錢莊老闆：${v.bossIds.length} 位｜每位老闆舉報令 ${v.tokens} 張</div>
+        </div>
         </div>
         <p class="hint">按住卡片偷看身分，看完放開。旁邊的人別偷瞄！</p>
         ${hostBar('開始填寫 ⏭')}
@@ -215,11 +229,15 @@ const writingBorrower = {
         ${secretHTML(v.myRole, true)}
         <article class="ticket ticket-edit">
           <header class="ticket-head"><span class="ticket-no">當票 No.${ticketNo(S.pid)}</span><span class="ticket-name">${esc(me?.name)}</span></header>
+          <div class="edit-grid ${v.settings.drawing ? '' : 'no-draw'}">
+          ${v.settings.drawing ? '<div class="edit-draw"><div class="pad-label">✏️ 畫出你的抵押品</div><div id="pad"></div></div>' : ''}
+          <div class="edit-text">
           <dl class="ticket-fields"><dt>抵押品</dt><dd>${esc(v.myRole.collateral)}</dd><dt>借錢用途</dt><dd>${esc(v.myRole.purpose)}</dd></dl>
-          ${v.settings.drawing ? '<div class="pad-label">✏️ 畫出你的抵押品</div><div id="pad"></div>' : ''}
           <label class="pad-label" for="guarantee">🖋 還款保證（限 ${TEXT_MAX} 字）</label>
           <textarea id="guarantee" class="input" maxlength="${TEXT_MAX}" rows="2" placeholder="一本正經地說服老闆借你錢…"></textarea>
           <div class="count"><span id="cnt">0</span>/${TEXT_MAX}</div>
+          </div>
+          </div>
         </article>
         <button class="btn btn-red btn-big" data-act="submitTicket">👍 蓋手印提交</button>
         ${hostBar('提前結束填寫 ⏭')}

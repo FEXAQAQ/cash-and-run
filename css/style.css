@@ -35,8 +35,11 @@ h1, h2, h3 { margin: 0; }
 .center { text-align: center; }
 
 /* ───────── 版面 ───────── */
+body { display: flex; flex-direction: column; height: 100dvh; }
 #app {
-  height: 100dvh;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   max-width: 480px;
@@ -47,7 +50,7 @@ h1, h2, h3 { margin: 0; }
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 8px max(10px, calc((100vw - var(--wrap, 480px)) / 2 + 10px));
   padding-top: max(8px, env(safe-area-inset-top));
   background: var(--ink);
   color: #fff;
@@ -121,24 +124,30 @@ body.mode-game.chat-open #chatShade { display: block; position: fixed; inset: 0;
 }
 #marquee.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* 平板／電腦：主畫面＋右側常駐聊天室 */
 @media (min-width: 769px) {
+  :root { --wrap: 1240px; }
+  body { font-size: 16px; }
   #app {
-    max-width: none;
+    max-width: var(--wrap);
     display: grid;
-    grid-template-columns: 440px 320px;
-    grid-template-rows: auto minmax(0, 1fr);
-    justify-content: center;
+    grid-template-columns: minmax(0, 1fr) 320px;
     column-gap: 24px;
+    padding: 0 20px;
   }
-  #topbar { grid-column: 1 / -1; padding-left: max(10px, calc(50vw - 392px)); padding-right: max(10px, calc(50vw - 392px)); }
-  #screen { grid-column: 1; grid-row: 2; }
-  body.mode-home #app { grid-template-columns: 440px; }
+  #screen { grid-column: 1; padding: 22px 6px 36px; scrollbar-gutter: stable; }
+  body.mode-home #app { grid-template-columns: minmax(0, 1fr); }
   body.mode-lobby #chat, body.mode-game #chat {
     display: flex; position: static; transform: none; height: auto; max-width: none;
-    grid-column: 2; grid-row: 2; margin: 14px 0 20px;
+    grid-column: 2; margin: 22px 0 24px;
     border: var(--bw) solid var(--ink); border-radius: 6px; box-shadow: var(--sh);
   }
   body.mode-game .chat-close, body.mode-game #chatFab, #chatShade { display: none !important; }
+  .tb-logo { font-size: 20px; }
+  #topbar { font-size: 15px; padding-top: 10px; padding-bottom: 10px; }
+}
+@media (min-width: 1100px) {
+  #app { grid-template-columns: minmax(0, 1fr) 340px; column-gap: 32px; }
 }
 
 /* ───────── 通用元件 ───────── */
@@ -484,6 +493,117 @@ body.shake #screen { animation: shake .3s; }
 .aw-title { font-family: var(--heavy); font-weight: 900; color: var(--red); }
 .aw-who { font-weight: 900; font-size: 17px; }
 .aw-desc { font-size: 13px; color: #52525b; }
+
+/* ───────── 手機版：首頁順序（傳單 → 表單 → 規則） ───────── */
+.home { display: flex; flex-direction: column; }
+.home-hero { display: contents; }
+.home-hero .flyer { order: 0; }
+.home-form { order: 1; }
+.home-hero .rules { order: 2; }
+.edit-grid { display: flex; flex-direction: column-reverse; }
+.secret.mini .secret-body { display: none; }
+.secret.mini.open .secret-body { display: block; }
+.split > * { margin-bottom: 14px; }
+/* 大廳（窄版）：房號 → 成員 → 開始鈕 → 設定 */
+.lobby { display: flex; flex-direction: column; }
+.lobby-side, .lobby-main { display: contents; }
+.lobby .room-box { order: 0; }
+.lobby-main > * { order: 1; }
+.lobby .settings { order: 2; margin-top: 10px; }
+
+.mouse-only { display: none; }
+@media (hover: hover) and (pointer: fine) { .mouse-only { display: inline; } .touch-only { display: none; } }
+
+/* ───────── 寬螢幕各畫面 ───────── */
+@media (min-width: 769px) {
+  .phase-title { font-size: 30px; }
+  .hint { font-size: 14px; }
+  .react-bar { grid-template-columns: repeat(4, 1fr); }
+  .bet-sticky { top: -22px; margin: -22px -6px 16px; padding: 10px 16px; border-radius: 0 0 6px 6px; }
+  .bet-footer { bottom: -36px; margin: 14px -6px 0; padding: 10px 6px 4px; }
+}
+@media (min-width: 900px) {
+  /* 首頁：左傳單＋規則、右表單 */
+  .home { display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px; max-width: 1000px; margin: 12px auto 0; align-items: start; }
+  .home-hero { display: block; }
+  .home-form { position: sticky; top: 0; padding-top: 4px; }
+  .flyer { padding: 30px 20px 26px; }
+  .logo { font-size: 92px; }
+  .logo-en { font-size: 22px; }
+  .flyer-copy { font-size: 16px; }
+  .flyer-stamp { width: 92px; height: 92px; font-size: 19px; right: 22px; top: 70px; }
+}
+@media (min-width: 1100px) {
+  .phase, .lobby { max-width: 980px; margin: 0 auto; }
+
+  /* 大廳：左房號＋設定、右成員 */
+  .lobby { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .lobby-side, .lobby-main { display: block; }
+  .lobby .settings { margin-top: 0; }
+  .room-box { flex-direction: column; align-items: stretch; text-align: center; }
+  .room-left { display: flex; flex-direction: column; align-items: center; }
+  .room-code { font-size: 54px; }
+  .qr { width: 180px; height: 180px; margin: 0 auto; padding: 6px; }
+  .lobby-players { gap: 10px; }
+  .pcard { min-height: 52px; font-size: 16px; padding: 6px 12px; }
+  .lobby-actions .btn-big { max-width: 420px; display: flex; margin: 0 auto 4px; }
+
+  /* 派發身分：遮罩卡與登台名單並排 */
+  .split { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: stretch; margin-bottom: 14px; }
+  .split > * { margin-bottom: 0; }
+  .split .secret { min-height: 220px; }
+
+  /* 填寫當票：左畫板、右文字 */
+  .ticket-edit { padding: 16px 20px; }
+  .edit-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .edit-grid.no-draw { grid-template-columns: 1fr; }
+  .edit-text .ticket-fields dd { font-size: 17px; }
+  .edit-text textarea { min-height: 110px; font-size: 18px; }
+  .phase > .btn-big { max-width: 480px; display: flex; margin-left: auto; margin-right: auto; }
+  .secret.mini { max-width: 560px; margin-left: auto; margin-right: auto; }
+
+  /* 事件投票並排 */
+  .event-options { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .event-card { padding: 18px; min-height: 150px; }
+  .ev-title { font-size: 24px; }
+  .ev-desc { font-size: 15px; }
+
+  /* 拉票：大當票橫向 */
+  .ticket-big { padding: 16px 20px; }
+  .ticket-big .ticket-main { flex-direction: row; gap: 24px; align-items: center; }
+  .ticket-big .ticket-img { width: 340px; max-width: 340px; flex: none; margin: 0; }
+  .ticket-big .ticket-info { flex: 1; min-width: 0; }
+  .ticket-big .ticket-fields dd { font-size: 18px; }
+  .ticket-big .ticket-quote { font-size: 26px; padding: 12px 16px; }
+
+  /* 放款：卡片兩欄 */
+
+  .bet-sticky b { font-size: 22px; }
+  .bet-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; align-items: start; }
+  .bet-list > * { margin-bottom: 0; }
+  .bet-card { display: flex; flex-direction: column; height: 100%; }
+  .bet-card .ticket-compact { flex: 1; }
+
+  .bet-footer .btn-big { max-width: 480px; display: flex; margin: 0 auto 12px; }
+  .ticket-compact .ticket-img { width: 120px; }
+
+  /* 開獎：兩欄 */
+  .reveal-list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .reveal-list .reveal-card { margin-bottom: 0; }
+  .my-delta { max-width: 640px; margin-left: auto; margin-right: auto; }
+
+  /* 排行榜／總結算 */
+  .rank-list { max-width: 680px; margin-left: auto; margin-right: auto; }
+  .rank-list li { padding: 8px 14px; font-size: 17px; }
+  .podium { max-width: 620px; margin: 12px auto 22px; gap: 12px; }
+  .pod-1 .pod-block { height: 150px; }
+  .pod-2 .pod-block { height: 108px; }
+  .pod-3 .pod-block { height: 80px; }
+  .awards { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .sub-title { text-align: center; }
+  .wait { max-width: 640px; margin-left: auto; margin-right: auto; }
+  .host-bar { max-width: 980px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
