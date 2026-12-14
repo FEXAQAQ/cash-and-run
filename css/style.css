@@ -190,6 +190,7 @@ body.mode-game.chat-open #chatShade { display: block; position: fixed; inset: 0;
 }
 .input:focus { outline: 3px solid var(--yellow); outline-offset: 1px; }
 textarea.input { resize: none; }
+#guarantee { min-height: 88px; }
 .field-label { display: block; font-weight: 900; margin-bottom: 12px; }
 .field-label .input { margin-top: 4px; }
 .hint { text-align: center; font-size: 13px; color: #52525b; margin: 8px 0 14px; }
@@ -326,7 +327,7 @@ body.shake #screen { animation: shake .3s; }
 .secret {
   position: relative; min-height: 170px; margin-bottom: 14px;
   border: var(--bw) solid var(--ink); box-shadow: var(--sh); border-radius: 6px; background: var(--ticket);
-  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; cursor: pointer; overflow: hidden;
+  user-select: none; -webkit-user-select: none; cursor: pointer; overflow: hidden;
 }
 .secret.mini { min-height: 64px; }
 .secret-cover {
@@ -340,6 +341,12 @@ body.shake #screen { animation: shake .3s; }
 .secret.open .secret-cover { opacity: 0; }
 .secret-body { padding: 12px; visibility: hidden; }
 .secret.open .secret-body { visibility: visible; }
+.secret-hide {
+  position: absolute; top: 6px; right: 8px; z-index: 1; font-size: 12px; font-weight: 900;
+  background: #fff; border: 2px solid var(--ink); border-radius: 20px; padding: 0 8px; display: none;
+}
+.secret.open .secret-hide { display: block; }
+.secret:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 .role-title { font-family: var(--heavy); font-weight: 900; font-size: 28px; }
 .role p { margin: 4px 0; font-size: 14px; }
 .role-cheat .role-title { color: var(--red); }
@@ -603,7 +610,9 @@ body.shake #screen { animation: shake .3s; }
 
   /* 填寫當票：左畫板、右文字 */
   .ticket-edit { padding: 16px 20px; }
-  .edit-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .edit-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: stretch; }
+  .edit-text { display: flex; flex-direction: column; }
+  .edit-text textarea { flex: 1; }
   .edit-grid.no-draw { grid-template-columns: 1fr; }
   .edit-text .ticket-fields dd { font-size: 17px; }
   .edit-text textarea { min-height: 110px; font-size: 18px; }

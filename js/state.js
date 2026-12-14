@@ -10,6 +10,7 @@ export const S = {
   unread: 0,
   bet: null,
   pick: { col: 0, pur: 0 },
+  roleHidden: false,
   isHostDevice: false,
 };
 

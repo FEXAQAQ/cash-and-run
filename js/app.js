@@ -405,6 +405,14 @@ const actions = {
   again() { send({ type: 'again' }); },
   vote(el) { send({ type: 'vote', idx: +el.dataset.idx }); },
   react(el) { send({ type: 'react', emoji: el.dataset.emoji }); },
+  toggleSecret() {
+    S.roleHidden = !S.roleHidden;
+    for (const c of document.querySelectorAll('.secret')) {
+      c.classList.toggle('open', !S.roleHidden);
+      c.setAttribute('aria-pressed', !S.roleHidden);
+      c.setAttribute('aria-label', S.roleHidden ? '顯示我的身分' : '隱藏我的身分');
+    }
+  },
   pickOpt(el) {
     const { field, idx } = el.dataset;
     S.pick[field] = +idx;
@@ -442,15 +450,13 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.id === 'nameInput') ($('#codeInput').value.length === 4 ? actions.join : actions.create)();
 });
 
-// 長按查看身分（防偷看遮罩）
-let held = null;
-document.addEventListener('pointerdown', (e) => {
-  const el = e.target.closest('[data-hold]');
-  if (el) { held = el; el.classList.add('open'); }
+// 身分卡鍵盤操作（Enter／空白鍵切換顯示）
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-act="toggleSecret"]')) {
+    e.preventDefault();
+    actions.toggleSecret();
+  }
 });
-const release = () => { held?.classList.remove('open'); held = null; };
-['pointerup', 'pointercancel', 'blur'].forEach((ev) => (ev === 'blur' ? window : document).addEventListener(ev, release));
-document.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
 
 render();
 renderChat();

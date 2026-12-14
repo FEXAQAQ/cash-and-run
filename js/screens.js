@@ -36,10 +36,13 @@ function roleHTML(r) {
   return `<div class="role"><div class="role-title">觀戰中 👀</div><p>你這回合沒有分配到角色，下回合見！</p></div>`;
 }
 
+// 身分卡：預設顯示，點一下蓋起來（再點一下打開）；偏好在整場遊戲中保留
 const secretHTML = (role, mini = false) => `
-  <div class="secret ${mini ? 'mini' : ''}" data-hold>
-    <div class="secret-cover"><span class="secret-stamp">機密檔案</span><span>👆 <span class="touch-only">長按</span><span class="mouse-only">按住滑鼠</span>查看身分</span></div>
+  <div class="secret ${mini ? 'mini' : ''} ${S.roleHidden ? '' : 'open'}" data-act="toggleSecret" role="button" tabindex="0"
+    aria-pressed="${!S.roleHidden}" aria-label="${S.roleHidden ? '顯示我的身分' : '隱藏我的身分'}">
+    <div class="secret-cover"><span class="secret-stamp">機密檔案</span><span>👆 點一下查看身分</span></div>
     <div class="secret-body">${roleHTML(role)}</div>
+    <span class="secret-hide">🙈 點一下蓋起來</span>
   </div>`;
 
 export function ticketHTML(b, { big = false, compact = false, showText = true } = {}) {
@@ -230,7 +233,7 @@ const roundInit = {
           <div class="stage-sub">錢莊老闆：${v.bossIds.length} 位｜每位老闆舉報令 ${v.tokens} 張</div>
         </div>
         </div>
-        <p class="hint">按住卡片偷看身分，看完放開。旁邊的人別偷瞄！</p>
+        <p class="hint">旁邊有人在偷瞄？點一下卡片就能蓋起來。</p>
         ${hostBar('開始填寫 ⏭')}
       </section>`;
     return {};
