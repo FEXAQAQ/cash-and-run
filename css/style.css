@@ -330,6 +330,7 @@ body.shake #screen { animation: shake .3s; }
   background: #fff; color: var(--ink); border: 2px solid var(--ink);
 }
 .rb-timer:empty { display: none; }
+.rb-title { font-family: var(--heavy); font-weight: 900; font-size: 21px; line-height: 1.2; margin: 0 0 0 4px; }
 .rb-timer.urgent { background: var(--red); border-color: var(--red); color: #fff; animation: pulse .5s infinite alternate; }
 .phase-title { font-family: var(--heavy); font-weight: 900; font-size: 26px; margin: 6px 0 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .phase-title.center { justify-content: center; }
@@ -340,8 +341,8 @@ body.shake #screen { animation: shake .3s; }
 .chip { border: 2px solid var(--ink); border-radius: 20px; padding: 2px 10px; font-weight: 700; background: #fff; }
 .chip-me { background: var(--yellow); }
 .host-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px;
-  padding: 8px 10px; border: 2px dashed var(--ink); border-radius: 6px; font-size: 13px; font-weight: 700; color: #52525b;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px;
+  padding: 4px 4px 4px 10px; border: 2px dashed var(--ink); border-radius: 6px; font-size: 13px; font-weight: 700; color: #52525b;
 }
 .wait { text-align: center; }
 .wait h3 { font-family: var(--heavy); font-weight: 900; font-size: 20px; }
@@ -359,7 +360,12 @@ body.shake #screen { animation: shake .3s; }
   border: var(--bw) solid var(--ink); box-shadow: var(--sh); border-radius: 6px; background: var(--ticket);
   user-select: none; -webkit-user-select: none; cursor: pointer; overflow: hidden;
 }
-.secret.mini { min-height: 64px; }
+.secret.mini { min-height: 46px; box-shadow: 3px 3px 0 var(--ink); }
+.secret.mini .secret-body { padding: 8px 128px 8px 12px; }
+.secret.mini .role { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+.secret.mini .role-title { font-size: 20px; line-height: 1.2; }
+.secret.mini .role p { margin: 0; font-size: 13px; }
+.secret.mini .secret-hide { top: 50%; transform: translateY(-50%); }
 .secret-cover {
   position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   background: repeating-linear-gradient(45deg, #e9dfc6 0 12px, #f1e8d2 12px 24px); font-weight: 900;
@@ -477,7 +483,6 @@ body.shake #screen { animation: shake .3s; }
 .ev-mark { position: absolute; top: 8px; right: 10px; font-weight: 900; color: var(--red); transform: rotate(6deg); border: 2px solid var(--red); padding: 0 6px; }
 
 /* 拉票 */
-.pitch-meta { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 8px; }
 .pitch-card .ticket { animation: slideIn .35s ease-out; }
 @keyframes slideIn { from { transform: translateX(40px) rotate(3deg); opacity: 0; } }
 .pitch-hint { font-size: 15px; }
@@ -592,6 +597,7 @@ body.shake #screen { animation: shake .3s; }
 @media (min-width: 480px) { .join-row { grid-template-columns: 150px minmax(0, 1fr); } .join-row .input-code { font-size: 26px; letter-spacing: 8px; padding: 6px 8px; } }
 .howto { display: none; }
 .edit-grid { display: flex; flex-direction: column-reverse; }
+.submit-in { display: none; }
 .secret.mini .secret-body { display: none; }
 .secret.mini.open .secret-body { display: block; }
 .split > * { margin-bottom: 14px; }
@@ -671,13 +677,27 @@ body.shake #screen { animation: shake .3s; }
   /* 填寫當票：左畫板、右文字 */
   .ticket-edit { padding: 16px 20px; }
   .edit-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: stretch; }
+  /* 一屏看完：提交鈕移進右欄、調色盤一排、工具列變矮 */
+  .submit-in { display: flex; margin: 10px 0 0; }
+  .phase-write.has-draw > .submit-out { display: none; }
+  .phase-write:not(.has-draw) .submit-in { display: none; }
+  .ticket-edit { padding: 12px 18px; margin-bottom: 0; }
+  .ticket-edit .ticket-head { margin-bottom: 6px; padding-bottom: 4px; }
+  .ticket-edit .pad-label { margin: 2px 0 4px; }
+  .pad { gap: 6px; }
+  .pad-palette { grid-template-columns: repeat(12, 1fr); gap: 3px; }
+  .pad-palette .pad-color { max-width: 24px; border-width: 1.5px; }
+  .pad-palette .pad-color.on { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px var(--ink); }
+  .pad-custom { font-size: 11px; }
+  .pad-tools button { height: 34px; width: 38px; }
+  .pad-sep { height: 24px; }
+  .host-bar .btn { min-height: 34px; padding: 4px 12px; }
   .edit-text { display: flex; flex-direction: column; }
   .edit-text textarea { flex: 1; }
   .edit-grid.no-draw { grid-template-columns: 1fr; }
   .edit-text .ticket-fields dd { font-size: 17px; }
   .edit-text textarea { min-height: 110px; font-size: 18px; }
   .phase > .btn-big { max-width: 480px; display: flex; margin-left: auto; margin-right: auto; }
-  .secret.mini { max-width: 560px; margin-left: auto; margin-right: auto; }
 
   /* 事件投票並排 */
   .event-options { grid-template-columns: 1fr 1fr; gap: 18px; }

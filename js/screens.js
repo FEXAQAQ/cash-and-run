@@ -9,10 +9,12 @@ import { sfx } from './audio.js';
 const hostBar = (label) =>
   S.view?.isHost ? `<div class="host-bar"><span>房主控制</span><button class="btn btn-sm btn-ink" data-act="skip">${label}</button></div>` : '';
 
-const roundBanner = (v) => `
+// 回合列：回合數＋倒數＋本階段標題，捲動時黏在頂端
+const roundBanner = (v, title = '') => `
   <div class="round-banner">
     <span class="rb-round"><b>回合</b>${v.round}<small>/${v.totalRounds}</small></span>
     <span class="rb-timer js-timer" role="timer"></span>
+    ${title ? `<h2 class="rb-title">${title}</h2>` : ''}
     ${v.final ? '<span class="badge badge-red">🧧 年關軋票夜・收益 ×2</span>' : ''}
   </div>`;
 
@@ -233,8 +235,7 @@ const roundInit = {
     sfx.shuffle();
     root.innerHTML = `
       <section class="phase">
-        ${roundBanner(v)}
-        <h2 class="phase-title">派發秘密身分</h2>
+        ${roundBanner(v, '派發秘密身分')}
         <div class="split">
         ${secretHTML(v.myRole)}
         <div class="card stage">
@@ -271,9 +272,8 @@ const writingBorrower = {
       return { update: (v) => { const el = $('#wc', root); if (el) el.textContent = v.submittedCount; } };
     }
     root.innerHTML = `
-      <section class="phase">
-        ${roundBanner(v)}
-        <h2 class="phase-title">填寫當票</h2>
+      <section class="phase phase-write ${v.settings.drawing ? 'has-draw' : ''}">
+        ${roundBanner(v, '填寫當票')}
         ${secretHTML(v.myRole, true)}
         <article class="ticket ticket-edit">
           <header class="ticket-head"><span class="ticket-no">當票 No.${ticketNo(S.pid)}</span><span class="ticket-name">${esc(me?.name)}</span></header>
@@ -285,10 +285,11 @@ const writingBorrower = {
           <label class="pad-label" for="guarantee">💬 真心話（限 ${TEXT_MAX} 字）</label>
           <textarea id="guarantee" class="input" maxlength="${TEXT_MAX}" rows="2" placeholder="一本正經地說服老闆借你錢…"></textarea>
           <div class="count"><span id="cnt">0</span>/${TEXT_MAX}</div>
+          <button class="btn btn-red btn-big submit-in" data-act="submitTicket">👍 蓋手印提交</button>
           </div>
           </div>
         </article>
-        <button class="btn btn-red btn-big" data-act="submitTicket">👍 蓋手印提交</button>
+        <button class="btn btn-red btn-big submit-out" data-act="submitTicket">👍 蓋手印提交</button>
         ${hostBar('提前結束填寫 ⏭')}
       </section>`;
     S.pad = v.settings.drawing ? createPad($('#pad', root)) : null;
@@ -305,8 +306,7 @@ const writingBoss = {
   mount(root, v) {
     root.innerHTML = `
       <section class="phase">
-        ${roundBanner(v)}
-        <h2 class="phase-title">本回錢莊突發事件</h2>
+        ${roundBanner(v, '本回錢莊突發事件')}
         <p class="hint">二選一投票！事件只影響「放款」與「結算」規則。借款人看不到選項。</p>
         <div class="event-options" id="eo"></div>
         <div class="card progress-card">借款人交卷進度 <b id="wc"></b>　｜　已投票老闆 <b id="vc"></b></div>
@@ -344,8 +344,7 @@ const pitching = {
     const mine = b.id === S.pid;
     root.innerHTML = `
       <section class="phase">
-        ${roundBanner(v)}
-        <div class="pitch-meta"><span>🎤 拉票中 <b>${v.pitchIdx + 1}</b> / ${v.borrowers.length}</span></div>
+        ${roundBanner(v, `🎤 拉票中 ${v.pitchIdx + 1} / ${v.borrowers.length}`)}
         <div class="pitch-card">${ticketHTML(b, { big: true })}</div>
         <p class="hint pitch-hint">${mine ? '🔥 輪到你了！開麥克風或在聊天室拼命拉票！' : `聽聽 <b>${esc(b.name)}</b> 怎麼唬爛…`}</p>
         ${eventBanner(v, true)}
@@ -382,8 +381,7 @@ const bettingBoss = {
     const r = v.rules;
     root.innerHTML = `
       <section class="phase phase-bet">
-        ${roundBanner(v)}
-        <h2 class="phase-title">放款與舉報</h2>
+        ${roundBanner(v, '放款與舉報')}
         <p class="hint">把公款借給你相信的人，並把報警舉報令貼給你懷疑的老賴（同一人不能又借又舉報）。</p>
         ${eventBanner(v)}
         ${r.allInOne ? '<p class="hint red">⚠️ 孤注一擲：全部公款只能押一人，可用「ALL IN」按鈕。</p>' : ''}
@@ -521,8 +519,7 @@ const reveal = {
     const timers = [];
     root.innerHTML = `
       <section class="phase">
-        ${roundBanner(v)}
-        <h2 class="phase-title">跳票開獎</h2>
+        ${roundBanner(v, '跳票開獎')}
         <div class="reveal-info">落網門檻：<b>≥ ${res.threshold} 票</b>　｜　📰 ${esc(v.event?.title || '')}</div>
         <div class="reveal-list">
           ${res.borrowers.map((x, i) => {
@@ -580,8 +577,7 @@ const leaderboard = {
     const last = v.round >= v.totalRounds;
     root.innerHTML = `
       <section class="phase">
-        ${roundBanner(v)}
-        <h2 class="phase-title">金庫排行榜</h2>
+        ${roundBanner(v, '金庫排行榜')}
         <ol class="rank-list">
           ${ps.map((p, i) => `
             <li class="${p.id === S.pid ? 'me' : ''} ${p.online ? '' : 'offline'}">
