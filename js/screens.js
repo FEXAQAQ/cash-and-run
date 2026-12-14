@@ -11,7 +11,8 @@ const hostBar = (label) =>
 
 const roundBanner = (v) => `
   <div class="round-banner">
-    <span class="rb-round">ROUND ${v.round}<small>/${v.totalRounds}</small></span>
+    <span class="rb-round"><b>回合</b>${v.round}<small>/${v.totalRounds}</small></span>
+    <span class="rb-timer js-timer" role="timer"></span>
     ${v.final ? '<span class="badge badge-red">🧧 年關軋票夜・收益 ×2</span>' : ''}
   </div>`;
 

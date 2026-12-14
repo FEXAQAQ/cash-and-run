@@ -61,23 +61,11 @@ body { display: flex; flex-direction: column; height: 100dvh; }
 }
 .tb-logo { font-family: var(--heavy); font-weight: 900; color: var(--yellow); font-size: 18px; letter-spacing: 3px; line-height: 1; }
 .tb-room { background: var(--yellow); color: var(--ink); padding: 0 6px; border-radius: 3px; font-weight: 900; }
-.tb-room:empty, .tb-round:empty, .tb-timer:empty { display: none; }
-.tb-timer {
-  font-variant-numeric: tabular-nums; font-weight: 900; color: var(--ink); background: #fff;
-  border: 2px solid var(--yellow); border-radius: 4px; padding: 0 6px; line-height: 1.5;
-}
-.tb-timer.urgent { background: var(--red); color: #fff; border-color: #fff; animation: pulse .5s infinite alternate; }
+.tb-room:empty { display: none; }
 .tb-spacer { flex: 1; }
-/* 倒數置中：寬螢幕對齊整條頂欄正中央；窄螢幕置於左右兩組之間的空位 */
-@media (min-width: 560px) {
-  .tb-timer { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 18px; padding: 1px 12px; }
-  .tb-timer.urgent { animation-name: pulse-center; }
-}
-@keyframes pulse-center { to { transform: translate(-50%, -50%) scale(1.08); } }
 @media (max-width: 400px) {
   #topbar { gap: 6px; font-size: 13px; }
   .tb-logo { font-size: 16px; letter-spacing: 1px; }
-  .tb-timer { padding: 0 4px; }
 }
 .tb-btn {
   background: transparent; border: 2px solid #fff; color: #fff; border-radius: 6px;
@@ -151,6 +139,7 @@ body.mode-game.chat-open #chatShade { display: block; position: fixed; inset: 0;
     padding: 0 20px;
   }
   #screen { grid-column: 1; padding: 22px 6px 36px; scrollbar-gutter: stable; }
+  .round-banner { top: -22px; margin: -22px -6px 10px; padding: 14px 6px 8px; }
   body.mode-home #app { grid-template-columns: minmax(0, 1fr); }
   body.mode-lobby #chat, body.mode-game #chat {
     display: flex; position: static; transform: none; height: auto; max-width: none;
@@ -321,9 +310,25 @@ body.shake #screen { animation: shake .3s; }
 
 /* ───────── 遊戲階段共用 ───────── */
 .phase { padding-bottom: 8px; }
-.round-banner { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-.rb-round { font-family: var(--display); font-size: 20px; background: var(--ink); color: var(--yellow); padding: 0 10px; transform: rotate(-1.5deg); }
+/* 回合列：回合數＋倒數，捲動時黏在畫面頂端 */
+.round-banner {
+  position: sticky; top: -14px; z-index: 6; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: -14px -12px 8px; padding: 10px 12px 6px;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(24, 24, 27, .13) 1px, transparent 1.3px);
+  background-size: 7px 7px; background-attachment: fixed;
+}
+.rb-round, .rb-timer {
+  font-family: var(--display); font-size: 20px; line-height: 1.35; padding: 0 10px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.rb-round { background: var(--ink); color: var(--yellow); transform: rotate(-1.5deg); }
+.rb-round b { font-family: var(--heavy); font-weight: 900; font-size: 17px; margin-right: 6px; vertical-align: 1px; }
 .rb-round small { font-size: 14px; color: #fff; }
+.rb-timer { background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); transform: rotate(1.5deg); }
+.rb-timer:empty { display: none; }
+.rb-timer.urgent { background: var(--red); color: #fff; animation: rb-pulse .5s infinite alternate; }
+@keyframes rb-pulse { from { transform: rotate(1.5deg); } to { transform: rotate(1.5deg) scale(1.1); } }
 .phase-title { font-family: var(--heavy); font-weight: 900; font-size: 26px; margin: 6px 0 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .phase-title.center { justify-content: center; }
 .sub-title { font-family: var(--heavy); font-weight: 900; font-size: 20px; margin: 18px 0 10px; }
