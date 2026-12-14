@@ -602,35 +602,48 @@ const gameOver = {
   mount(root, v) {
     sfx.ding();
     const g = v.gameOver;
-    const top = g.ranking.filter((x) => x.rank <= 3);
-    const pod = [2, 1, 3].map((rk) => top.filter((x) => x.rank === rk));
-    // 搞笑稱號直接掛在名字後面（滑過／長按看說明）
+    // 搞笑稱號直接掛在名字後面（滑鼠移上去看說明）
     const titles = {};
     for (const a of g.awards) for (const n of a.winners) (titles[n] ||= []).push(a);
     const chips = (name) => (titles[name] || [])
       .map((a) => `<span class="aw-chip" title="${esc(a.desc)}">${a.icon} ${esc(a.title)}</span>`).join('');
+    const at = (rk) => g.ranking.filter((x) => x.rank === rk);
+    const champs = at(1);
+    const MEDAL = { 1: '🥇', 2: '🥈', 3: '🥉' };
+    const runner = (rk) => {
+      const group = at(rk);
+      return group.length ? `<div class="runner">
+        <span class="runner-medal">${MEDAL[rk]}</span>
+        <span class="runner-name">${group.map((x) => esc(x.name)).join('、')}</span>
+        <span class="runner-vault">${money(group[0].vault)}</span></div>` : '';
+    };
     root.innerHTML = `
       <section class="phase phase-over">
-        <h2 class="phase-title center">🏁 總結算</h2>
         <div class="over-grid">
           <div class="over-left">
-            <div class="podium">
-              ${pod.map((group, i) => {
-                const rk = [2, 1, 3][i];
-                return `<div class="pod pod-${rk}">
-                  <div class="pod-names">${group.map((x) => `<div>${esc(x.name)}</div>`).join('') || '—'}</div>
-                  <div class="pod-vault">${group[0] ? money(group[0].vault) : ''}</div>
-                  <div class="pod-block">${rk === 1 ? '👑<br>大金主' : rk}</div>
-                </div>`;
-              }).join('')}
+            <div class="champ">
+              <div class="champ-kicker">🏁 總結算・本局大金主</div>
+              <div class="champ-crown">👑</div>
+              <div class="champ-name">${champs.map((x) => esc(x.name)).join('、')}</div>
+              <div class="champ-vault">${money(champs[0]?.vault ?? 0)}</div>
+              ${champs.length > 1 ? '<div class="champ-tie">平手共享金庫寶座</div>' : ''}
             </div>
+            <div class="runners">${runner(2)}${runner(3)}</div>
             ${v.isHost
-              ? '<button class="btn btn-yellow btn-big" data-act="again">🔁 保留房間・再來一局</button>'
+              ? '<button class="btn btn-yellow btn-big over-again" data-act="again">🔁 保留房間・再來一局</button>'
               : '<p class="hint">等待房主決定是否再來一局…</p>'}
           </div>
-          <ol class="rank-list">
-            ${g.ranking.map((x) => `<li class="${x.id === S.pid ? 'me' : ''}"><span class="rk">${x.rank}</span><span class="rn"><b>${esc(x.name)}</b>${chips(x.name)}</span><span class="rd muted">🚓${x.hits}</span><span class="rv ${x.vault < 0 ? 'red' : ''}">${money(x.vault)}</span></li>`).join('')}
-          </ol>
+          <div class="ledger">
+            <div class="ledger-title">📒 錢莊總帳<small>${g.ranking.length} 位老闆・最終金庫</small></div>
+            <ol class="ledger-list">
+              ${g.ranking.map((x) => `<li class="${x.id === S.pid ? 'me' : ''} ${x.rank <= 3 ? 'top' : ''}">
+                <span class="lg-rk">${MEDAL[x.rank] || x.rank}</span>
+                <span class="lg-name"><b>${esc(x.name)}</b>${x.id === S.pid ? '<i class="lg-me">你</i>' : ''}${chips(x.name)}</span>
+                <span class="lg-hits" title="舉報命中次數">🚓 ${x.hits}</span>
+                <span class="lg-vault ${x.vault < 0 ? 'neg' : ''}">${money(x.vault)}</span>
+              </li>`).join('')}
+            </ol>
+          </div>
         </div>
       </section>`;
     return {};

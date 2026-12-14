@@ -593,37 +593,72 @@ body.shake #screen { animation: shake .3s; }
 .rv { font-weight: 900; font-size: 16px; background: var(--yellow); border: 2px solid var(--ink); padding: 0 6px; border-radius: 3px; font-variant-numeric: tabular-nums; }
 .rv.red { background: #fde8e8; }
 
-/* 總結算 */
-.podium { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 6px; margin: 8px 0 16px; }
-.pod { text-align: center; }
-.pod-names { font-weight: 900; font-size: 14px; word-break: break-all; }
-.pod-vault { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
-.pod-block {
-  border: var(--bw) solid var(--ink); box-shadow: var(--sh); font-family: var(--display); font-size: 28px;
-  display: flex; align-items: center; justify-content: center; line-height: 1.1;
+/* 總結算：大金主冠軍卡＋錢莊總帳 */
+.over-grid { display: grid; gap: 12px; }
+.champ {
+  position: relative; text-align: center; padding: 14px 14px 12px; overflow: hidden;
+  background: var(--yellow); border: var(--bw) solid var(--ink); border-radius: 10px; box-shadow: var(--sh);
+  background-image: repeating-conic-gradient(from 0deg at 50% 120%, rgba(255, 255, 255, .28) 0 6deg, transparent 6deg 18deg);
 }
-.pod-1 .pod-block { height: 120px; background: var(--yellow); font-size: 18px; font-family: var(--heavy); font-weight: 900; }
-.pod-2 .pod-block { height: 86px; background: #e4e4e7; }
-.pod-3 .pod-block { height: 64px; background: #f0d7b8; }
-/* 稱號標籤：掛在排行榜名字後面 */
-.phase-over .rn { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; white-space: normal; }
-.phase-over .rn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.champ-kicker { display: inline-block; font-size: 12px; font-weight: 900; letter-spacing: 1px; color: var(--yellow); background: var(--ink); padding: 2px 10px; border-radius: 20px; }
+.champ-crown { font-size: 34px; line-height: 1; margin-top: 6px; animation: bob 1.6s ease-in-out infinite; }
+.champ-name { font-family: var(--heavy); font-weight: 900; font-size: 28px; line-height: 1.15; margin-top: 2px; word-break: break-all; }
+.champ-vault {
+  display: inline-block; margin-top: 6px; font-family: var(--display); font-size: 26px; line-height: 1.2;
+  background: var(--ink); color: var(--yellow); padding: 0 14px; transform: rotate(-2deg); font-variant-numeric: tabular-nums;
+}
+.champ-tie { font-size: 12px; font-weight: 700; margin-top: 6px; }
+@keyframes bob { 50% { transform: translateY(-4px) rotate(-6deg); } }
+.runners { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.runners:empty { display: none; }
+.runner {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 6px; align-items: center;
+  background: var(--ticket); border: 2px solid var(--ink); border-radius: 8px; padding: 6px 10px; box-shadow: 2px 2px 0 var(--ink);
+}
+.runner-medal { grid-row: span 2; font-size: 26px; }
+.runner-name { font-weight: 900; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.runner-vault { font-weight: 900; font-size: 13px; color: #52525b; font-variant-numeric: tabular-nums; }
+.over-again { width: 100%; }
+.ledger { background: var(--ticket); border: var(--bw) solid var(--ink); border-radius: 10px; box-shadow: var(--sh); overflow: hidden; }
+.ledger-title {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  background: var(--ink); color: #fff; padding: 7px 14px; font-family: var(--heavy); font-weight: 900; font-size: 16px;
+}
+.ledger-title small { font-family: var(--body); font-size: 12px; font-weight: 700; color: #a1a1aa; }
+.ledger-list { list-style: none; margin: 0; padding: 2px 0; }
+.ledger-list li {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 72px; gap: 8px; align-items: center;
+  padding: 5px 14px; border-bottom: 1px dashed #c4c0b4;
+}
+.ledger-list li:last-child { border-bottom: 0; }
+.ledger-list li.top { background: rgba(244, 196, 48, .12); }
+.ledger-list li.me { background: #fff1c2; box-shadow: inset 4px 0 0 var(--yellow); }
+.lg-rk { font-family: var(--display); font-size: 17px; text-align: center; color: #71717a; }
+.ledger-list li.top .lg-rk { font-size: 20px; }
+.lg-name { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; min-width: 0; }
+.lg-name b { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.lg-me { font-style: normal; font-size: 11px; font-weight: 900; background: var(--ink); color: var(--yellow); padding: 0 5px; border-radius: 3px; }
+.lg-hits { font-size: 12px; font-weight: 700; color: #71717a; white-space: nowrap; }
+.lg-vault { text-align: right; font-weight: 900; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--green); }
+.lg-vault.neg { color: var(--red); }
 .aw-chip {
-  font-size: 12px; font-weight: 900; line-height: 1.4; white-space: nowrap; cursor: help;
-  color: var(--red); background: #fff; border: 1.5px solid var(--red); border-radius: 20px; padding: 0 7px;
+  font-size: 11px; font-weight: 900; line-height: 1.5; white-space: nowrap; cursor: help;
+  color: var(--red); background: #fff; border: 1.5px solid currentColor; border-radius: 20px; padding: 0 7px;
 }
-.phase-over .podium { margin: 4px 0 12px; }
-.phase-over .over-left { margin-bottom: 10px; }
-.phase-over .phase-title { margin: 0 0 6px; font-size: 22px; }
-.phase-over .pod-names { font-size: 12px; line-height: 1.25; }
-.phase-over .pod-vault { font-size: 12px; margin-bottom: 2px; }
-.phase-over .pod-1 .pod-block { height: 72px; font-size: 15px; }
-.phase-over .pod-2 .pod-block { height: 52px; }
-.phase-over .pod-3 .pod-block { height: 40px; }
-.phase-over .over-left .btn-big { padding: 8px; font-size: 16px; min-height: 0; }
-.phase-over .rank-list li { padding: 3px 8px; margin-bottom: 4px; gap: 6px; }
-.phase-over .rk { font-size: 15px; }
-.phase-over .rv { font-size: 14px; }
+/* 手機／平板：冠軍卡橫排（皇冠＋名字＋金額一行），省高度 */
+@media (max-width: 1099px) {
+  .champ { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; text-align: left; padding: 10px 14px; }
+  .champ-kicker { grid-column: 1 / -1; justify-self: start; margin-bottom: 6px; }
+  .champ-crown { margin: 0; font-size: 30px; }
+  .champ-name { margin: 0; font-size: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .champ-vault { margin: 0; font-size: 22px; }
+  .champ-tie { grid-column: 1 / -1; }
+  .over-again { padding: 10px; font-size: 17px; }
+}
+@media (max-width: 400px) {
+  .ledger-list li { padding: 4px 10px; gap: 6px; grid-template-columns: 26px minmax(0, 1fr) auto 62px; }
+  .lg-hits { display: none; }
+}
 
 /* ───────── 手機版：首頁順序（傳單 → 表單 → 規則） ───────── */
 .home { display: flex; flex-direction: column; gap: 14px; max-width: 600px; margin: 0 auto; }
@@ -787,22 +822,15 @@ body.shake #screen { animation: shake .3s; }
   /* 排行榜／總結算 */
   .rank-list { max-width: 680px; margin-left: auto; margin-right: auto; }
   .rank-list li { padding: 8px 14px; font-size: 17px; }
-  .podium { max-width: 620px; margin: 12px auto 22px; gap: 12px; }
-  .pod-1 .pod-block { height: 150px; }
-  .pod-2 .pod-block { height: 108px; }
-  .pod-3 .pod-block { height: 80px; }
-  .phase-over .over-grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
-  .phase-over .podium { max-width: none; margin: 8px 0 14px; gap: 8px; }
-  .phase-over .pod-1 .pod-block { height: 130px; }
-  .phase-over .pod-2 .pod-block { height: 94px; }
-  .phase-over .pod-3 .pod-block { height: 70px; }
-  .phase-over .rank-list { max-width: none; margin: 0; }
-  .phase-over .rank-list li { padding: 5px 12px; font-size: 16px; margin-bottom: 5px; }
-  .phase-over .phase-title { font-size: 30px; margin: 0 0 10px; }
-  .phase-over .pod-names { font-size: 14px; }
-  .phase-over .over-left .btn-big { padding: 12px; font-size: 18px; }
-  .phase-over .rk { font-size: 18px; }
-  .phase-over .rv { font-size: 16px; }
+  .over-grid { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .over-left { display: grid; gap: 14px; }
+  .champ { padding: 22px 16px 20px; }
+  .champ-crown { font-size: 52px; }
+  .champ-name { font-size: 34px; }
+  .champ-vault { font-size: 34px; }
+  .ledger-list li { padding: 6px 18px; }
+  .ledger-title { padding: 9px 18px; font-size: 18px; }
+  .lg-vault { font-size: 17px; }
   .sub-title { text-align: center; }
   .wait { max-width: 640px; margin-left: auto; margin-right: auto; }
   .host-bar { max-width: 980px; }
