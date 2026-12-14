@@ -58,7 +58,7 @@ body { display: flex; flex-direction: column; height: 100dvh; }
   font-size: 14px;
   white-space: nowrap;
 }
-.tb-logo { font-family: var(--display); color: var(--yellow); font-size: 16px; letter-spacing: 1px; }
+.tb-logo { font-family: var(--heavy); font-weight: 900; color: var(--yellow); font-size: 18px; letter-spacing: 3px; line-height: 1; }
 .tb-room { background: var(--yellow); color: var(--ink); padding: 0 6px; border-radius: 3px; font-weight: 900; }
 .tb-room:empty, .tb-round:empty, .tb-timer:empty { display: none; }
 .tb-timer { font-variant-numeric: tabular-nums; }
@@ -143,7 +143,7 @@ body.mode-game.chat-open #chatShade { display: block; position: fixed; inset: 0;
     border: var(--bw) solid var(--ink); border-radius: 6px; box-shadow: var(--sh);
   }
   body.mode-game .chat-close, body.mode-game #chatFab, #chatShade { display: none !important; }
-  .tb-logo { font-size: 20px; }
+  .tb-logo { font-size: 22px; letter-spacing: 4px; }
   #topbar { font-size: 15px; padding-top: 10px; padding-bottom: 10px; }
 }
 @media (min-width: 1100px) {
