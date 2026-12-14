@@ -375,9 +375,6 @@ body.shake #screen { animation: shake .3s; }
 .role-cheat .role-title { color: var(--red); }
 .role-honest .role-title { color: var(--green); }
 .role-boss .role-title { color: var(--ink); }
-.role-ticket { margin: 8px 0 0; font-size: 14px; border-top: 2px dashed var(--ink); padding-top: 6px; }
-.role-ticket dt { font-weight: 900; font-size: 12px; }
-.role-ticket dd { margin: 0 0 4px; }
 
 /* ───────── 當票 ───────── */
 .ticket {
@@ -392,8 +389,6 @@ body.shake #screen { animation: shake .3s; }
 .ticket-img { border: 2px solid var(--ink); background: var(--ticket); aspect-ratio: 1; width: 100%; display: flex; align-items: center; justify-content: center; }
 .ticket-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .no-img { color: #a1a1aa; font-size: 13px; text-align: center; }
-.role-opt { display: inline; font-weight: 700; }
-.role-or { font-style: normal; font-size: 11px; font-weight: 900; color: var(--red); margin: 0 6px; }
 
 /* 抵押品／用途二選一 */
 .pick-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }

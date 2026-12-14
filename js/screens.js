@@ -23,13 +23,9 @@ const eventBanner = (v, small = false) =>
 
 function roleHTML(r) {
   if (r.kind === 'borrower') {
-    const opts = (a) => a.map((x) => `<span class="role-opt">${esc(x)}</span>`).join('<i class="role-or">或</i>');
-    const card = r.submitted || !r.colOpts
-      ? `<dl class="role-ticket"><dt>抵押品</dt><dd>${esc(r.collateral)}</dd><dt>借錢用途</dt><dd>${esc(r.purpose)}</dd></dl>`
-      : `<dl class="role-ticket"><dt>抵押品（二選一）</dt><dd>${opts(r.colOpts)}</dd><dt>借錢用途（二選一）</dt><dd>${opts(r.purOpts)}</dd></dl>`;
     return r.role === 'cheat'
-      ? `<div class="role role-cheat"><div class="role-title">職業老賴 🏃</div><p>騙越多越爽！吸金 <b>50%</b> 捲款入袋，但被舉報達門檻就當場落網充公。</p>${card}</div>`
-      : `<div class="role role-honest"><div class="role-title">誠實苦主 🙏</div><p>拚命拉票吸金，可分紅 <b>30%</b>。演太浮誇會被當成老賴舉報喔！</p>${card}</div>`;
+      ? `<div class="role role-cheat"><div class="role-title">職業老賴 🏃</div><p>騙越多越爽！吸金 <b>50%</b> 捲款入袋，但被舉報達門檻就當場落網充公。</p></div>`
+      : `<div class="role role-honest"><div class="role-title">誠實苦主 🙏</div><p>拚命拉票吸金，可分紅 <b>30%</b>。演太浮誇會被當成老賴舉報喔！</p></div>`;
   }
   if (r.kind === 'boss')
     return `<div class="role role-boss"><div class="role-title">錢莊老闆 💼</div><p>本回合公款 <b>${money(r.capital)}</b>（未借出繳回總部），報警舉報令 <b>${r.tokens} 張</b>（必須貼出）。</p><p>借給誠實苦主拿回 1.5 倍，借給老賴血本無歸。</p></div>`;
