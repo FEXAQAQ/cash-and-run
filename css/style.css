@@ -47,6 +47,7 @@ body { display: flex; flex-direction: column; height: 100dvh; }
 }
 #topbar {
   flex: none;
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -67,6 +68,12 @@ body { display: flex; flex-direction: column; height: 100dvh; }
 }
 .tb-timer.urgent { background: var(--red); color: #fff; border-color: #fff; animation: pulse .5s infinite alternate; }
 .tb-spacer { flex: 1; }
+/* 倒數置中：寬螢幕對齊整條頂欄正中央；窄螢幕置於左右兩組之間的空位 */
+@media (min-width: 560px) {
+  .tb-timer { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 18px; padding: 1px 12px; }
+  .tb-timer.urgent { animation-name: pulse-center; }
+}
+@keyframes pulse-center { to { transform: translate(-50%, -50%) scale(1.08); } }
 @media (max-width: 400px) {
   #topbar { gap: 6px; font-size: 13px; }
   .tb-logo { font-size: 16px; letter-spacing: 1px; }
