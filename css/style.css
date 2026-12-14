@@ -61,9 +61,17 @@ body { display: flex; flex-direction: column; height: 100dvh; }
 .tb-logo { font-family: var(--heavy); font-weight: 900; color: var(--yellow); font-size: 18px; letter-spacing: 3px; line-height: 1; }
 .tb-room { background: var(--yellow); color: var(--ink); padding: 0 6px; border-radius: 3px; font-weight: 900; }
 .tb-room:empty, .tb-round:empty, .tb-timer:empty { display: none; }
-.tb-timer { font-variant-numeric: tabular-nums; }
-.tb-timer.urgent { color: #ff6b6b; animation: pulse .5s infinite alternate; }
+.tb-timer {
+  font-variant-numeric: tabular-nums; font-weight: 900; color: var(--ink); background: #fff;
+  border: 2px solid var(--yellow); border-radius: 4px; padding: 0 6px; line-height: 1.5;
+}
+.tb-timer.urgent { background: var(--red); color: #fff; border-color: #fff; animation: pulse .5s infinite alternate; }
 .tb-spacer { flex: 1; }
+@media (max-width: 400px) {
+  #topbar { gap: 6px; font-size: 13px; }
+  .tb-logo { font-size: 16px; letter-spacing: 1px; }
+  .tb-timer { padding: 0 4px; }
+}
 .tb-btn {
   background: transparent; border: 2px solid #fff; color: #fff; border-radius: 6px;
   min-width: 36px; height: 34px; cursor: pointer; position: relative; font-size: 16px;
@@ -190,9 +198,6 @@ textarea.input { resize: none; }
 .badge { display: inline-block; font-size: 12px; font-weight: 900; padding: 1px 8px; border: 2px solid var(--ink); border-radius: 20px; }
 .badge-red { background: var(--red); color: #fff; }
 .badge-yellow { background: var(--yellow); }
-.timer-chip { font-family: var(--body); font-size: 14px; font-weight: 900; background: var(--ink); color: #fff; padding: 1px 8px; border-radius: 4px; vertical-align: middle; font-variant-numeric: tabular-nums; }
-.timer-chip:empty { display: none; }
-.timer-chip.urgent { background: var(--red); animation: pulse .5s infinite alternate; }
 @keyframes pulse { to { transform: scale(1.1); } }
 
 #toast {
@@ -448,14 +453,13 @@ body.shake #screen { animation: shake .3s; }
 /* 放款 */
 .bet-sticky {
   position: sticky; top: -14px; z-index: 5; margin: -14px -12px 12px; padding: 8px 12px;
-  display: grid; grid-template-columns: 1.2fr 1fr .9fr; gap: 6px; text-align: center;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: center;
   background: var(--ink); color: #fff; border-bottom: var(--bw) solid var(--ink);
 }
 .bet-sticky small { display: block; font-size: 11px; color: #d4d4d8; }
 .bet-sticky b { font-size: 18px; font-variant-numeric: tabular-nums; }
 .bet-sticky b#bLeft { color: var(--yellow); }
 .bet-sticky .red { color: #ff7b7b; }
-.bet-sticky .urgent { color: #ff7b7b; }
 .bet-card { border: var(--bw) solid var(--ink); border-radius: 6px; padding: 8px; margin-bottom: 12px; background: #fff; box-shadow: var(--sh); }
 .bet-card .ticket-compact { border: 0; padding: 0; background: none; }
 .bet-card.funded { background: #e8f6ee; }

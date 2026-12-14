@@ -113,10 +113,10 @@ function updateTimers() {
   const left = S.deadline ? Math.max(0, S.deadline - Date.now()) : 0;
   const sec = Math.ceil(left / 1000);
   const text = S.deadline ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : '';
-  document.querySelectorAll('.js-timer, #tbTimer').forEach((el) => {
-    el.textContent = text ? `⏱ ${text}` : '';
-    el.classList.toggle('urgent', !!S.deadline && sec <= 5);
-  });
+  // 全站只有一個倒數：頂欄計時器（任何捲動位置都看得到）
+  const el = document.getElementById('tbTimer');
+  el.textContent = text ? `⏱ ${text}` : '';
+  el.classList.toggle('urgent', !!S.deadline && sec <= 5);
   if (S.deadline && sec <= 5 && sec > 0 && sec !== lastTickSec) sfx.tick();
   lastTickSec = sec;
 }

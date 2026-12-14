@@ -260,7 +260,7 @@ const writingBorrower = {
     root.innerHTML = `
       <section class="phase">
         ${roundBanner(v)}
-        <h2 class="phase-title">填寫當票 <span class="js-timer timer-chip"></span></h2>
+        <h2 class="phase-title">填寫當票</h2>
         ${secretHTML(v.myRole, true)}
         <article class="ticket ticket-edit">
           <header class="ticket-head"><span class="ticket-no">當票 No.${ticketNo(S.pid)}</span><span class="ticket-name">${esc(me?.name)}</span></header>
@@ -293,7 +293,7 @@ const writingBoss = {
     root.innerHTML = `
       <section class="phase">
         ${roundBanner(v)}
-        <h2 class="phase-title">本回錢莊突發事件 <span class="js-timer timer-chip"></span></h2>
+        <h2 class="phase-title">本回錢莊突發事件</h2>
         <p class="hint">二選一投票！事件只影響「放款」與「結算」規則。借款人看不到選項。</p>
         <div class="event-options" id="eo"></div>
         <div class="card progress-card">借款人交卷進度 <b id="wc"></b>　｜　已投票老闆 <b id="vc"></b></div>
@@ -332,7 +332,7 @@ const pitching = {
     root.innerHTML = `
       <section class="phase">
         ${roundBanner(v)}
-        <div class="pitch-meta"><span>🎤 拉票中 <b>${v.pitchIdx + 1}</b> / ${v.borrowers.length}</span><span class="js-timer timer-chip"></span></div>
+        <div class="pitch-meta"><span>🎤 拉票中 <b>${v.pitchIdx + 1}</b> / ${v.borrowers.length}</span></div>
         <div class="pitch-card">${ticketHTML(b, { big: true })}</div>
         <p class="hint pitch-hint">${mine ? '🔥 輪到你了！開麥克風或在聊天室拼命拉票！' : `聽聽 <b>${esc(b.name)}</b> 怎麼唬爛…`}</p>
         ${eventBanner(v, true)}
@@ -372,7 +372,6 @@ const bettingBoss = {
         <div class="bet-sticky">
           <div><small>剩餘公款</small><b id="bLeft"></b></div>
           <div><small>報警舉報令</small><b id="bTok"></b></div>
-          <div><small>倒數</small><b class="js-timer"></b></div>
         </div>
         ${eventBanner(v)}
         ${r.allInOne ? '<p class="hint red">⚠️ 孤注一擲：全部公款只能押一人，可用「ALL IN」按鈕。</p>' : ''}
@@ -484,7 +483,7 @@ const bettingWait = {
     root.innerHTML = `
       <section class="phase">
         ${roundBanner(v)}
-        ${waitHTML('老闆們正在放款與舉報…', `已確認 <span id="cc">${v.confirmedCount}</span>/${v.bossIds.length}　<span class="js-timer timer-chip"></span>`)}
+        ${waitHTML('老闆們正在放款與舉報…', `已確認 <span id="cc">${v.confirmedCount}</span>/${v.bossIds.length}`)}
         ${eventBanner(v)}
         ${reactBar()}
         <p class="hint">${v.myRole.kind === 'borrower' ? '最後機會！在聊天室繼續拉票（或裝可憐）' : ''}</p>
@@ -564,7 +563,7 @@ const leaderboard = {
     root.innerHTML = `
       <section class="phase">
         ${roundBanner(v)}
-        <h2 class="phase-title">金庫排行榜 <span class="js-timer timer-chip"></span></h2>
+        <h2 class="phase-title">金庫排行榜</h2>
         <ol class="rank-list">
           ${ps.map((p, i) => `
             <li class="${p.id === S.pid ? 'me' : ''} ${p.online ? '' : 'offline'}">
