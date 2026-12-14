@@ -139,7 +139,7 @@ body.mode-game.chat-open #chatShade { display: block; position: fixed; inset: 0;
     padding: 0 20px;
   }
   #screen { grid-column: 1; padding: 22px 6px 36px; scrollbar-gutter: stable; }
-  .round-banner { top: -22px; margin: -22px -6px 10px; padding: 14px 6px 8px; }
+  .round-banner { top: -22px; margin: -22px 0 10px; padding: 14px 0 8px; }
   body.mode-home #app { grid-template-columns: minmax(0, 1fr); }
   body.mode-lobby #chat, body.mode-game #chat {
     display: flex; position: static; transform: none; height: auto; max-width: none;
@@ -313,7 +313,7 @@ body.shake #screen { animation: shake .3s; }
 /* 回合列：回合數＋倒數，捲動時黏在畫面頂端 */
 .round-banner {
   position: sticky; top: -14px; z-index: 6; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  margin: -14px -12px 8px; padding: 10px 12px 6px;
+  margin: -14px 0 8px; padding: 10px 0 6px;
   background-color: var(--paper);
   background-image: radial-gradient(rgba(24, 24, 27, .13) 1px, transparent 1.3px);
   background-size: 7px 7px; background-attachment: fixed;
@@ -494,7 +494,27 @@ body.shake #screen { animation: shake .3s; }
 .react-btn:active { transform: translate(2px, 2px); box-shadow: none; background: var(--yellow); }
 
 /* 放款 */
-.bet-card { border: var(--bw) solid var(--ink); border-radius: 6px; padding: 8px; margin-bottom: 12px; background: #fff; box-shadow: var(--sh); }
+.bet-card { border: var(--bw) solid var(--ink); border-radius: 6px; padding: 8px; margin-bottom: 10px; background: #fff; box-shadow: 3px 3px 0 var(--ink); }
+/* 放款卡：精簡版當票，一屏放得下 4～5 張 */
+.bet-card .ticket-compact { margin-bottom: 6px; }
+.bet-card .ticket-head { padding-bottom: 3px; margin-bottom: 6px; border-bottom-width: 1.5px; }
+.bet-card .ticket-no { font-size: 13px; }
+.bet-card .ticket-name { font-size: 13px; }
+.bet-card .ticket-main { gap: 10px; }
+.bet-card .ticket-img { width: 76px; }
+.bet-card .ticket-fields { display: grid; grid-template-columns: auto 1fr; gap: 1px 8px; align-items: baseline; }
+.bet-card .ticket-fields dt { font-size: 11px; white-space: nowrap; }
+.bet-card .ticket-fields dd { margin: 0; font-size: 13px; line-height: 1.35; }
+.bet-card .ticket-say { margin-top: 4px; }
+.bet-card .say-label { display: none; }
+.bet-card .ticket-quote { font-size: 13px; line-height: 1.35; padding: 3px 8px; border-left-width: 4px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bet-card .ticket-quote::before { content: '💬 '; }
+.bet-card .btn-sm { min-height: 32px; padding: 3px 10px; font-size: 13px; }
+.bet-card .bet-amt { font-size: 16px; min-width: 56px; }
+.bet-top .hint { margin: 2px 0 8px; }
+.event-banner.inline { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: baseline; padding: 5px 10px; margin-bottom: 10px; font-size: 13px; box-shadow: 2px 2px 0 var(--ink); }
+.event-banner.inline b { font-size: 14px; white-space: nowrap; }
 .bet-card .ticket-compact { border: 0; padding: 0; background: none; }
 .bet-card.funded { background: #e8f6ee; }
 .bet-card.reported { background: #fde8e8; }
@@ -714,12 +734,33 @@ body.shake #screen { animation: shake .3s; }
   .ticket-big .ticket-quote { font-size: 26px; padding: 12px 16px; }
 
   /* 放款：卡片兩欄＋橫向結帳列 */
-  .bet-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); align-items: center; gap: 16px; padding: 12px 16px; }
-  .bet-stats { gap: 10px; }
-  .bet-stat { flex-direction: column; align-items: flex-start; gap: 0; padding: 6px 14px; }
-  .bet-stat b { font-size: 24px; line-height: 1.15; }
+  .bet-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); align-items: center; gap: 14px; padding: 8px 12px; margin: 0 0 10px; }
+  .bet-stats { gap: 8px; }
+  .bet-stat { flex-direction: column; align-items: flex-start; gap: 0; padding: 3px 12px; }
+  .bet-stat b { font-size: 20px; line-height: 1.15; }
+  .bet-confirm { font-size: 16px; padding: 8px; }
+  .bet-hint { font-size: 12px; }
+  .bet-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .bet-top .hint { margin: 0; text-align: left; flex: none; max-width: 44%; font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .bet-top .hint small { display: block; font-weight: 500; font-size: 12px; }
+  /* 放款卡：按鈕移到卡片標頭列，省掉一整排 */
+  .bet-card { position: relative; padding: 6px 8px 8px; }
+  .bet-card .ticket-compact { margin-bottom: 0; }
+  .bet-card .ticket-head { min-height: 34px; padding-right: 300px; justify-content: flex-start; }
+  .bet-card .ticket-no { display: none; }
+  .bet-card .ticket-name { max-width: 100%; }
+  .bet-ctrl { position: absolute; top: 6px; right: 8px; gap: 4px; flex-wrap: nowrap; }
+  .bet-card .btn-sm { min-height: 30px; padding: 2px 8px; font-size: 12px; }
+  .bet-card .bet-amt { min-width: 48px; font-size: 15px; }
+  .bet-report { margin-left: 4px; }
+  .bet-card .ticket-fields dd { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .bet-card .ticket-compact .ticket-img { width: 76px; }
+  .bet-card.view .ticket-head { padding-right: 0; min-height: 0; }
+  .phase .bet-top + .react-bar { margin: 0 0 10px; }
+  .bet-top .event-banner.inline { flex: 1; margin: 0; }
+  .phase-bet .host-bar { margin-top: 0; }
   .bet-go { display: flex; flex-direction: column; gap: 4px; }
-  .bet-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; align-items: start; }
+  .bet-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; align-items: start; margin-bottom: 10px; }
   .bet-list > * { margin-bottom: 0; }
   .bet-card { display: flex; flex-direction: column; height: 100%; }
   .bet-card .ticket-compact { flex: 1; }

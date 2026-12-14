@@ -382,8 +382,10 @@ const bettingBoss = {
     root.innerHTML = `
       <section class="phase phase-bet">
         ${roundBanner(v, '放款與舉報')}
-        <p class="hint">把公款借給你相信的人，並把報警舉報令貼給你懷疑的老賴（同一人不能又借又舉報）。</p>
-        ${eventBanner(v)}
+        <div class="bet-top">
+          <p class="hint">💰 借給相信的人・🚓 舉報懷疑的老賴<small>（同一人不能又借又舉報）</small></p>
+          ${v.event ? `<div class="event-banner inline"><b>📰 ${esc(v.event.title)}</b><span>${esc(v.event.desc)}</span></div>` : ''}
+        </div>
         ${r.allInOne ? '<p class="hint red">⚠️ 孤注一擲：全部公款只能押一人，可用「ALL IN」按鈕。</p>' : ''}
         ${r.perTargetCap != null ? `<p class="hint red">⚠️ 限貸令：單人最多 ${money(r.perTargetCap)}</p>` : ''}
         <div class="bet-list">
@@ -433,7 +435,7 @@ function updateBetUI(v = S.view) {
     $('.bet-dec', card).disabled = amt <= 0;
     $('.bet-inc', card).disabled = left < 10 || (v.rules.perTargetCap != null && amt + 10 > v.rules.perTargetCap);
     const rb = $('.bet-report', card);
-    rb.textContent = rep ? '🚓 已舉報（取消）' : '🚓 舉報老賴';
+    rb.textContent = rep ? '🚓 已舉報 ✕' : '🚓 舉報老賴';
     rb.classList.toggle('btn-red', rep);
   }
   const err = validateBet(b, betLimits(v), true);
@@ -498,12 +500,13 @@ const bettingWait = {
   mount(root, v) {
     root.innerHTML = `
       <section class="phase">
-        ${roundBanner(v)}
-        ${waitHTML('老闆們正在放款與舉報…', `已確認 <span id="cc">${v.confirmedCount}</span>/${v.bossIds.length}`)}
-        ${eventBanner(v)}
+        ${roundBanner(v, '⏳ 老闆放款中')}
+        <div class="bet-top">
+          <p class="hint">已確認 <b id="cc">${v.confirmedCount}</b>/${v.bossIds.length} 位老闆${v.myRole.kind === 'borrower' ? '<small>最後機會！在聊天室繼續拉票（或裝可憐）</small>' : ''}</p>
+          ${v.event ? `<div class="event-banner inline"><b>📰 ${esc(v.event.title)}</b><span>${esc(v.event.desc)}</span></div>` : ''}
+        </div>
         ${reactBar()}
-        <p class="hint">${v.myRole.kind === 'borrower' ? '最後機會！在聊天室繼續拉票（或裝可憐）' : ''}</p>
-        <div class="bet-list">${v.borrowers.map((b) => ticketHTML(b, { compact: true })).join('')}</div>
+        <div class="bet-list">${v.borrowers.map((b) => `<div class="bet-card view">${ticketHTML(b, { compact: true })}</div>`).join('')}</div>
         ${hostBar('提前開獎 ⏭')}
       </section>`;
     return { update: (v) => { $('#cc', root).textContent = v.confirmedCount; } };
